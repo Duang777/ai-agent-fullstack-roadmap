@@ -263,14 +263,14 @@
         <section class="stats" data-reveal>
           <div class="stat"><span class="stat__fig x-mono">14</span><span class="stat__label">模块</span></div>
           <div class="stat"><span class="stat__fig x-mono">84</span><span class="stat__label">知识点</span></div>
-          <div class="stat"><span class="stat__fig x-mono">Day 23</span><span class="stat__label">今天</span></div>
+          <div class="stat"><span class="stat__fig x-mono">Day 24</span><span class="stat__label">今天</span></div>
           <div class="stat"><span class="stat__fig x-mono">20/84</span><span class="stat__label">已完成</span></div>
         </section>
 
         <section class="section" id="progress" data-nav="进度">
           <div class="head" data-reveal>
             <p class="head__eyebrow x-kicker">当前进度</p>
-            <h2 class="x-h2">00 基础功底、01 LLM 原理与使用、02 工具调用与协议全部完成；03 Agent 架构已完成 3.1–3.3，3.4–3.7 练习进行中，模块 03 课件全部完成；04 框架与 SDK 进行中，4.1 LangGraph、4.2 OpenAI Agents SDK、4.3 Claude Agent SDK、4.4 Go 生态、4.5 TS 生态已发布。</h2>
+            <h2 class="x-h2">00 基础功底、01 LLM 原理与使用、02 工具调用与协议全部完成；03 Agent 架构已完成 3.1–3.3，3.4–3.7 练习进行中，模块 03 课件全部完成；04 框架与 SDK 进行中，4.1 LangGraph、4.2 OpenAI Agents SDK、4.3 Claude Agent SDK、4.4 Go 生态、4.5 TS 生态、4.6 框架取舍已发布，模块 04 课件全部完成。</h2>
             <p class="head__sub">学完且有笔记或代码产出，才在 ROADMAP 里打勾。</p>
           </div>
           <div class="x-progress" data-reveal>
@@ -829,6 +829,25 @@
                 <dd><span class="chip x-chip x-chip--live">进行中</span></dd>
               </dl>
             </article>
+            <article class="step">
+              <div class="step__intro">
+                <p class="step__num x-step-num">4.6</p>
+                <p class="step__eyebrow">进行中 · 04 框架与 SDK</p>
+              </div>
+              <div>
+                <h3>框架取舍：何时不用框架</h3>
+                <p class="sub">把前五课七个框架的默认值放在一张表里，再用纯标准库手写一个能上线的工具循环：上限返回错误、错误交给模型、审批用参数指纹绑定、恢复时不重复执行。最后看两家 API 的格式差在哪，这正是框架最值钱的部分。</p>
+                <div class="links" style="margin-top: 16px">
+                  <a class="x-btn x-btn--primary" href="notes/04-06-no-framework.html">在线阅读</a>
+                </div>
+              </div>
+              <dl class="step__panel">
+                <dt>课件</dt>
+                <dd><span class="chip x-chip x-chip--done">已完成</span></dd>
+                <dt>练习</dt>
+                <dd><span class="chip x-chip x-chip--live">进行中</span></dd>
+              </dl>
+            </article>
           </div>
         </section>
 
@@ -839,6 +858,20 @@
           </div>
           <ol class="timeline" data-reveal>
             <li class="is-current">
+              <p class="timeline__when"><span class="x-mono">Day 24 · 2026-12-02</span></p>
+              <div class="timeline__what">
+                <p><strong>框架取舍：先弄清框架替你做了什么</strong></p>
+                <ul>
+                  <li>七个框架的步数上限：七种默认值、三种数法、两种结束方式</li>
+                  <li>循环本身几百行就能写好；真正跟着外部变的是 provider 翻译、流式和推理内容</li>
+                  <li>手写循环：撞到上限返回错误，参数指纹绑定审批，Done 让恢复时不重复执行</li>
+                  <li>Done 不等于恰好一次，下游还要用调用 ID 做幂等键</li>
+                </ul>
+                <p class="x-think">思考：你的项目里，哪一层交给框架、哪一层自己写？</p>
+              </div>
+              <p><a class="x-btn x-btn--ghost" href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/logs/2026-12-02.md" target="_blank" rel="noopener">日志</a></p>
+            </li>
+            <li>
               <p class="timeline__when"><span class="x-mono">Day 23 · 2026-11-26</span></p>
               <div class="timeline__what">
                 <p><strong>TS 生态：同一个 agent，三个框架各写一遍</strong></p>

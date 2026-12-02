@@ -100,6 +100,7 @@
 | 4.3 | Claude Agent SDK | Claude Code 当库用（一个会话一个子进程）；agent 循环与五种消息、max_turns 算上最后一轮、预算会超出一次响应、结果 subtype；只读工具并发、进程内 MCP 自定义工具；六步权限判定（hooks → deny → ask → 模式 → allow → canUseTool）、六种权限模式、规则语法陷阱（allow 通配要锚定、Edit(path) 管所有写文件工具、按写法匹配）、canUseTool 被绕过；canUseTool 改参数与批准并记住；hooks 的 matcher、并行与最严格胜出、失败默认放行与 onFailure、defer 挂起与 resume；子 agent 的上下文隔离、深度 / 并发 / 预算上限、权限模式继承；会话 continue / resume / fork、SessionStore、文件 checkpoint、自动压缩 | [课件](notes/04-frameworks/03-claude-agent-sdk.md) | [`26-claude-agent-sdk`](projects/26-claude-agent-sdk) | 📖 学习中 |
 | 4.4 | Go 生态：Eino、Genkit Go、官方 MCP Go SDK | 用真库（Eino v0.9.23、Genkit Go v1.14.0、MCP Go SDK v1.8.0）：Eino 组件接口与 ToolCallingChatModel、compose.Graph 的类型检查和局部状态、四种流范式与自动 concat、Graph 包成工具；ADK ChatModelAgent + Runner（MaxIterations 数模型调用、默认并行工具、未知工具默认失败）、工具中断 / 恢复 / 不是目标时再中断、CheckPointStore 与跨实例恢复；Genkit 的 action 注册、工具循环与 maxTurns 数工具轮、tool.Fail 与普通错误、可恢复工具的 Restart / Respond、flow；MCP Go SDK 的版本协商与 server/discover、类型化工具的 schema 推断与先校验后执行、工具错误与协议错误、MRTR；把 MCP 工具接进 Eino 和 Genkit | [课件](notes/04-frameworks/04-go-ecosystem.md) | [`27-go-ecosystem`](projects/27-go-ecosystem) | 📖 学习中 |
 | 4.5 | TS 生态：Vercel AI SDK、Mastra、OpenAI Agents SDK (JS) | 用真库（ai 7.0.183、@mastra/core 1.86.0、@openai/agents 0.22.0）：AI SDK 7 的改名清单；ToolLoopAgent 与 generateText 的默认步数（20 与 1）、isStepCount 与 stoppedBy、工具抛错 / 不存在 / 参数错误都交给模型、并发与流式事件；toolApproval 的两次调用、状态即消息历史、客户端篡改审批与 HMAC 签名；Mastra 直接用 AI SDK 模型、默认 maxSteps 5、requireApproval 与 suspend()、storage 快照与跨实例恢复、workflow 的 branch 与步骤级 suspend / resume；OpenAI Agents JS 的 Model 接口、maxTurns 抛错、工具错误默认文案、toolNotFoundBehavior、needsApproval 与 RunState；同一个上限三种结束方式 | [课件](notes/04-frameworks/05-ts-ecosystem.md) | [`28-ts-ecosystem`](projects/28-ts-ecosystem) | 📖 学习中 |
+| 4.6 | 框架取舍：何时不用框架 | 七个框架的上限默认值、数法与结束方式汇总；框架替你做的两类工作（循环本身 vs 跟着外部变的 provider 翻译、流式、推理内容、前端协议、持久化）；框架的代价（抽象遮住 prompt、默认值与语义随版本变、状态格式被框架定义、依赖体积）；纯标准库手写循环：上限返回错误、错误交给模型、并发与按序写回、只重试可重试错误、可序列化 State、参数指纹绑定审批、Done 防重复执行与幂等键；Anthropic 与 OpenAI Responses 的请求格式差异；决策清单与“工具不依赖框架” | [课件](notes/04-frameworks/06-no-framework.md) | [`29-no-framework`](projects/29-no-framework) | 📖 学习中 |
 
 ### 全部模块
 
@@ -111,7 +112,7 @@
 | A | 01 LLM 原理与使用 | Transformer、主流 API、结构化输出、推理模型、Prompt Caching | `██████` 6/6 |
 | A | 02 工具调用与协议 | Function Calling、MCP、A2A、Computer Use、代码沙箱 | `█████` 5/5 |
 | B | 03 Agent 架构 | ReAct、Agent Loop、多智能体、长任务、状态与数据模型、Coding / Deep Research Agent | `███░░░░` 3/7 |
-| B | 04 框架与 SDK | LangGraph、OpenAI / Claude Agent SDK、Eino、Vercel AI SDK、Mastra | `░░░░░░` 0/6（4.1–4.5 学习中） |
+| B | 04 框架与 SDK | LangGraph、OpenAI / Claude Agent SDK、Eino、Vercel AI SDK、Mastra | `░░░░░░` 0/6（4.1–4.6 学习中） |
 | B | 05 记忆与检索 | 向量库、混合检索、Rerank、GraphRAG、记忆、检索评测 | `░░░░░` 0/5 |
 | C | 06 评测体系 | 测试工程、任务集构造、pass^k、LLM-as-Judge 校准、SWE-bench / τ²-bench、CI 门禁、模型版本迁移、A/B | `░░░░░░░░░` 0/9 |
 | C | 07 可观测性 | OpenTelemetry GenAI、Langfuse、TTFT / P99 / 成本指标、会话回放、SLO | `░░░░░` 0/5 |
@@ -220,6 +221,9 @@ cd projects/27-go-ecosystem && make test
 
 # 4.5 TS 生态：Vercel AI SDK、Mastra 与 OpenAI Agents SDK JS（真实依赖，需要 Node 22+）
 cd projects/28-ts-ecosystem && npm install && npm run typecheck && npm test
+
+# 4.6 框架取舍：不用框架手写工具循环（纯标准库）
+cd projects/29-no-framework && make test
 ```
 
 推荐学习方式：先读课件 → 关掉参考答案自己写练习 → 跑测试 → 再对照参考实现。

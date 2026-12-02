@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>4.6 框架取舍：何时不用框架 · AI Agent 全栈</title>
+<meta name="description" content="4.6 框架取舍：何时不用框架。duang777 的 AI Agent 全栈公开学习课件。" />
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("x-theme")==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
+<style>
+:root{
+  --bg:#0a0a0a;--surface:#111;--text:#ededed;--text-2:#a1a1a1;--text-3:rgb(255 255 255/.4);
+  --line:rgb(255 255 255/.1);--line-2:rgb(255 255 255/.06);
+  --body:#d4d4d4;--code-bg:#1a1a1a;--pre-bg:#0f0f0f;--nav-bg:rgb(10 10 10/.8);--sb:#2a2a2a;--sb-h:#3a3a3a;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+:root[data-theme="light"]{--bg:#fff;--surface:#fafafa;--text:#0a0a0a;--text-2:#555;--text-3:rgb(0 0 0/.42);--line:rgb(0 0 0/.1);--line-2:rgb(0 0 0/.06);--body:#333;--code-bg:#f2f2f2;--pre-bg:#fafafa;--nav-bg:rgb(255 255 255/.85);--sb:#d4d4d4;--sb-h:#bdbdbd}
+:root[data-theme="light"]{color-scheme:light}
+.toc{scrollbar-width:none}.toc::-webkit-scrollbar{display:none}
+html{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--sb);border-radius:8px}::-webkit-scrollbar-thumb:hover{background:var(--sb-h)}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.nav{position:sticky;top:0;z-index:10;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:var(--nav-bg);backdrop-filter:blur(12px)}
+.nav__brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:14px;font-weight:500}
+.nav__dot{width:10px;height:10px;border-radius:3px;background:var(--text)}
+.nav__links{display:flex;gap:20px;font-size:14px;color:var(--text-2)}
+.nav__links a{text-decoration:none}.nav__links a:hover{color:var(--text)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px}
+.toc{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding:40px 0 40px;font-size:13px;line-height:1.6}
+.toc__label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--text-3);text-transform:uppercase;margin-bottom:12px}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc a{display:block;padding:4px 0 4px 12px;border-left:1px solid var(--line);color:var(--text-2);text-decoration:none}
+.toc a:hover,.toc a.on{color:var(--text);border-left-color:var(--text)}
+.toc ul ul a{padding-left:24px;font-size:12.5px;color:var(--text-3)}
+.toc ul ul a:hover,.toc ul ul a.on{color:var(--text)}
+article{min-width:0;max-width:760px;padding:48px 0 96px}
+.meta{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--text-3);margin-bottom:16px}
+article h1.title{font-size:40px;line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 24px}
+article h1{font-size:28px;line-height:1.3;letter-spacing:-.01em;font-weight:600;margin:72px 0 20px;padding-top:32px;border-top:1px solid var(--line)}
+article h2{font-size:22px;line-height:1.4;font-weight:600;margin:48px 0 16px}
+article h3{font-size:18px;font-weight:600;margin:36px 0 12px}
+article h4{font-size:16px;font-weight:600;margin:28px 0 8px}
+article p{margin:0 0 18px;color:var(--body)}
+article strong{color:var(--text);font-weight:600}
+article ul,article ol{padding-left:22px;margin:0 0 18px;color:var(--body)}
+article li{margin:4px 0}
+article a{text-decoration:underline;text-decoration-color:var(--text-3);text-underline-offset:3px}
+article a:hover{text-decoration-color:var(--text)}
+article hr{border:0;border-top:1px solid var(--line);margin:48px 0}
+article blockquote{margin:0 0 20px;padding:12px 18px;border-left:2px solid var(--text-2);background:var(--surface);border-radius:0 8px 8px 0;color:var(--text-2)}
+article blockquote p{margin:6px 0;color:var(--text-2)}
+article code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--line-2);border-radius:5px;padding:1px 6px}
+article pre{position:relative;margin:0 0 22px;padding:16px 18px;background:var(--pre-bg);border:1px solid var(--line);border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.65}
+article pre code{background:none;border:0;padding:0;font-size:inherit}
+.code{position:relative}
+.code__lang{position:absolute;top:8px;right:46px;font-family:var(--mono);font-size:11px;color:var(--text-3);z-index:1}
+.code__copy{position:absolute;top:6px;right:8px;z-index:1;font:11px var(--mono);color:var(--text-2);background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:2px 7px;cursor:pointer}
+.code__copy:hover{color:var(--text)}
+.tbl{overflow-x:auto;margin:0 0 22px;border:1px solid var(--line);border-radius:10px}
+article table{border-collapse:collapse;width:100%;font-size:14px}
+article th,article td{padding:10px 14px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top}
+article th{font-weight:600;background:var(--surface);color:var(--text)}
+article tr:last-child td{border-bottom:0}
+article details{margin:0 0 18px;border:1px solid var(--line);border-radius:10px;padding:10px 16px;background:var(--surface)}
+article summary{cursor:pointer;font-weight:500}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:72px;padding-top:32px;border-top:1px solid var(--line)}
+.pager a{display:block;padding:16px 18px;border:1px solid var(--line);border-radius:10px;text-decoration:none}
+.pager a:hover{border-color:var(--text-2)}
+.pager span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--text-3)}
+.pager .next{text-align:right;grid-column:2}
+.foot{margin-top:40px;font-size:13px;color:var(--text-3)}
+/* 代码高亮：黑白灰为主 */
+.hl .c,.hl .c1,.hl .cm,.hl .ch,.hl .cs,.hl .cp,.hl .cpf{color:#6b6b6b;font-style:italic}
+.hl .k,.hl .kd,.hl .kn,.hl .kr,.hl .kt,.hl .kc,.hl .kp,.hl .ow{color:#ffffff;font-weight:600}
+.hl .s,.hl .s1,.hl .s2,.hl .sb,.hl .sc,.hl .sd,.hl .se,.hl .sh,.hl .si,.hl .sx,.hl .sr,.hl .ss,.hl .dl,.hl .sa{color:#86efac}
+.hl .m,.hl .mi,.hl .mf,.hl .mh,.hl .mo,.hl .il{color:#fcd34d}
+.hl .nf,.hl .fm,.hl .nc,.hl .nn{color:#e5e5e5;font-weight:500}
+.hl .nb,.hl .bp,.hl .nd,.hl .na,.hl .nt{color:#bdbdbd}
+.hl .o,.hl .p{color:#9a9a9a}
+.hl .gd{color:#fca5a5}.hl .gi{color:#86efac}
+.hl{color:#d4d4d4}
+:root[data-theme="light"] .hl{color:#262626}
+:root[data-theme="light"] .hl .c,:root[data-theme="light"] .hl .c1,:root[data-theme="light"] .hl .cm,:root[data-theme="light"] .hl .ch,:root[data-theme="light"] .hl .cs,:root[data-theme="light"] .hl .cp,:root[data-theme="light"] .hl .cpf{color:#8a8a8a}
+:root[data-theme="light"] .hl .k,:root[data-theme="light"] .hl .kd,:root[data-theme="light"] .hl .kn,:root[data-theme="light"] .hl .kr,:root[data-theme="light"] .hl .kt,:root[data-theme="light"] .hl .kc,:root[data-theme="light"] .hl .kp,:root[data-theme="light"] .hl .ow{color:#000}
+:root[data-theme="light"] .hl .s,:root[data-theme="light"] .hl .s1,:root[data-theme="light"] .hl .s2,:root[data-theme="light"] .hl .sb,:root[data-theme="light"] .hl .sc,:root[data-theme="light"] .hl .sd,:root[data-theme="light"] .hl .se,:root[data-theme="light"] .hl .sh,:root[data-theme="light"] .hl .si,:root[data-theme="light"] .hl .sx,:root[data-theme="light"] .hl .sr,:root[data-theme="light"] .hl .ss,:root[data-theme="light"] .hl .dl,:root[data-theme="light"] .hl .sa{color:#15803d}
+:root[data-theme="light"] .hl .m,:root[data-theme="light"] .hl .mi,:root[data-theme="light"] .hl .mf,:root[data-theme="light"] .hl .mh,:root[data-theme="light"] .hl .mo,:root[data-theme="light"] .hl .il{color:#b45309}
+:root[data-theme="light"] .hl .nf,:root[data-theme="light"] .hl .fm,:root[data-theme="light"] .hl .nc,:root[data-theme="light"] .hl .nn{color:#171717}
+:root[data-theme="light"] .hl .nb,:root[data-theme="light"] .hl .bp,:root[data-theme="light"] .hl .nd,:root[data-theme="light"] .hl .na,:root[data-theme="light"] .hl .nt{color:#525252}
+:root[data-theme="light"] .hl .o,:root[data-theme="light"] .hl .p{color:#6b6b6b}
+:root[data-theme="light"] .hl .gd{color:#b91c1c}:root[data-theme="light"] .hl .gi{color:#15803d}
+.nav__right{display:flex;align-items:center;gap:20px}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.theme-toggle:hover{border-color:var(--text-2)}
+.theme-toggle svg{width:15px;height:15px}
+.theme-toggle .i-moon,:root[data-theme="light"] .theme-toggle .i-sun{display:none}
+:root[data-theme="light"] .theme-toggle .i-moon{display:block}
+@media (max-width:960px){.wrap{grid-template-columns:1fr;gap:0}.toc{display:none}article h1.title{font-size:30px}.nav__links a.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="nav__brand" href="../index.html"><span class="nav__dot"></span>AI Agent 全栈</a>
+  <div class="nav__right">
+  <nav class="nav__links">
+    <a href="../index.html#progress">课件</a>
+    <a class="hide-sm" href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/ROADMAP.md">路线图</a>
+    <a href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/notes/04-frameworks/06-no-framework.md">在 GitHub 上查看</a>
+  </nav>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换浅色 / 深色" title="切换浅色 / 深色"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+  </div>
+</header>
+<div class="wrap">
+  <aside class="toc"><div class="toc__label">本课目录</div><ul>
+<li><a href="#读前说明">读前说明</a></li>
+<li><a href="#1-前五课的默认值放在一起看">1. 前五课的默认值，放在一起看</a></li>
+<li><a href="#2-框架替你做了什么">2. 框架替你做了什么</a></li>
+<li><a href="#3-框架的代价">3. 框架的代价</a></li>
+<li><a href="#4-练习代码一个不用框架的循环">4. 练习代码：一个不用框架的循环</a></li>
+<li><a href="#5-翻译层provider-之间差在哪">5. 翻译层：provider 之间差在哪</a></li>
+<li><a href="#6-怎么决定">6. 怎么决定</a></li>
+<li><a href="#7-练习代码导读">7. 练习代码导读</a></li>
+<li><a href="#8-常见的坑">8. 常见的坑</a></li>
+<li><a href="#9-练习">9. 练习</a></li>
+<li><a href="#10-自测题">10. 自测题</a></li>
+<li><a href="#11-自测题答案">11. 自测题答案</a></li>
+<li><a href="#12-参考答案">12. 参考答案</a></li>
+<li><a href="#完成标准">完成标准</a></li>
+</ul>
+</aside>
+  <article>
+    <div class="meta">模块 04 · 框架与 SDK · 第 4.6 课</div>
+    <h1 class="title">4.6 框架取舍：何时不用框架</h1>
+    <blockquote>
+<p>第 4 部分 · 第 6 课 ｜ 预计 3–4 小时 ｜ 前置：3.2 Agent Loop、3.4 长任务 Agent、3.5 Agent 状态与数据模型、4.1–4.5 全部</p>
+<p>配套练习：<code>projects/29-no-framework/</code>（纯 Go 标准库，15 个测试）。不依赖任何 agent 框架，手写一个可以上线的工具循环：步数和 token 预算两种上限，撞到时返回错误而不是空回答；工具抛错、工具不存在、参数解码失败、panic、超时都变成交给模型的错误结果；同一步的工具按并发上限执行，结果按调用顺序写回；只重试可重试的模型错误；审批状态是一个可以 <code>json.Marshal</code> 的 <code>State</code>，用参数指纹绑定审批和执行；已经执行过的调用记在 <code>Done</code> 里，恢复时不会重复执行；最后把同一份对话分别翻译成 Anthropic Messages 和 OpenAI Responses 的请求体，看 provider 之间差在哪。</p>
+</blockquote>
+<h2 id="读前说明">读前说明</h2>
+<p>模块 04 前五课各讲了一个（或一组）框架。这一课回答最后一个问题：什么时候不用它们。</p>
+<p>先说结论：<strong>框架省掉的是你写代码的时间，代价是你要理解它的默认值，并跟着它的版本走。</strong> 下面几种情况，自己写往往更划算：</p>
+<ul>
+<li>循环本身很简单（一个模型、几个工具），而你又需要完全控制状态格式、错误处理和审批；</li>
+<li>你的语言里没有成熟的框架，或者框架的抽象和你的系统对不上；</li>
+<li>状态要存进你已有的数据库和任务系统，不想再维护一份框架定义的格式。</li>
+</ul>
+<p>反过来，下面几种情况用框架更划算：要支持多家模型和流式 UI、要持久化的长流程（审批隔天才来、进程会重启）、团队需要现成的 trace 和调试界面、项目处在快速验证阶段。</p>
+<p>这一课的依据：</p>
+<ul>
+<li>Anthropic《Building effective agents》（2024-12-19 发布）。文章开头加了一条说明：其中描述的很多工具生态自 2024 年 12 月以来已经变了。但关于框架的那一节仍然适用：框架简化了调用模型、定义和解析工具、串联调用这些底层工作，但多出来的抽象层会遮住底下的 prompt 和响应，让调试变难，也让人倾向于在简单方案就够的时候加复杂度。它的建议是先直接用模型 API，很多模式几行代码就能实现；如果用框架，要弄懂底层代码，“对底层的错误假设”是客户出错的常见原因。</li>
+<li>4.1–4.5 课里测出来的各框架行为（每一条在当时的课件里都有测试）。</li>
+<li>npm registry 的发版记录（2026-12-02 查询）。</li>
+<li>本课练习的代码行数（不含注释和空行）。</li>
+</ul>
+<p>先想几个问题：</p>
+<ul>
+<li>前五课的框架里，“步数上限”有几种数法？撞到上限时有几种结束方式？</li>
+<li>一个手写的工具循环最少需要处理哪几种错误？</li>
+<li>审批之后进程挂了，恢复时怎样保证退款不会执行两次？</li>
+<li>Anthropic 和 OpenAI 的工具结果格式差在哪？谁来处理这个差别？</li>
+</ul>
+<h2 id="1-前五课的默认值放在一起看">1. 前五课的默认值，放在一起看</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>框架（版本）</th>
+<th>上限参数</th>
+<th>默认值</th>
+<th>数的是</th>
+<th>撞到上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LangGraph（Python 1.2）</td>
+<td><code>recursion_limit</code></td>
+<td>10,007</td>
+<td>super-step</td>
+<td>抛 <code>GraphRecursionError</code></td>
+</tr>
+<tr>
+<td>OpenAI Agents SDK（Python 0.24 / JS 0.22）</td>
+<td><code>max_turns</code> / <code>maxTurns</code></td>
+<td>10</td>
+<td>模型调用</td>
+<td>抛 <code>MaxTurnsExceeded</code></td>
+</tr>
+<tr>
+<td>Claude Agent SDK</td>
+<td><code>max_turns</code></td>
+<td>不限</td>
+<td>turn，最后的纯文本回答也算一轮</td>
+<td><code>error_max_turns</code>，没有最终回答</td>
+</tr>
+<tr>
+<td>Eino ADK（v0.9.23）</td>
+<td><code>MaxIterations</code></td>
+<td>20</td>
+<td>模型调用</td>
+<td>运行以错误结束</td>
+</tr>
+<tr>
+<td>Genkit Go（v1.14.0）</td>
+<td><code>WithMaxTurns</code></td>
+<td>50</td>
+<td>工具轮</td>
+<td><code>ErrMaxTurnsExceeded</code>；设成 2 时模型被调 3 次</td>
+</tr>
+<tr>
+<td>Vercel AI SDK（7.0.183）</td>
+<td><code>stopWhen: isStepCount(n)</code></td>
+<td><code>ToolLoopAgent</code> 20，<code>generateText</code> 1</td>
+<td>模型调用</td>
+<td>正常返回，<code>stoppedBy: 'stop-condition'</code>，回答为空</td>
+</tr>
+<tr>
+<td>Mastra（1.86.0）</td>
+<td><code>maxSteps</code></td>
+<td>5</td>
+<td>模型调用</td>
+<td>正常返回，<code>finishReason: 'tool-calls'</code>，回答为空</td>
+</tr>
+</tbody>
+</table></div>
+<p>七个框架、七种默认值，数法有三种（模型调用、工具轮、super-step），结束方式有两种（抛错、静默返回）。同样是“工具抛错”，Eino 默认让整次运行失败，Genkit 区分 <code>tool.Fail</code> 和普通错误，OpenAI Agents SDK 默认只给模型一句通用文案，AI SDK 和 Mastra 把原始消息交给模型。同样是“审批期间的状态”，有的在消息历史里，有的在 checkpoint store 里，有的是一个框架定义格式的字符串。</p>
+<p>这些都不是框架的缺陷，是各自的设计选择。问题在于：<strong>用框架之前，你得知道它选了什么。</strong> 这正是 Anthropic 那句“对底层的错误假设是常见的出错原因”在说的事。前五课每一课都花了大量篇幅测这些默认值，就是因为文档不一定写，写了也不一定对（4.5 课 AI SDK 文档说 <code>generateText</code> 遇到不存在的工具会抛错，实测是交给模型）。</p>
+<p>自己写循环时，这张表里的每一格都由你决定，并且写在你自己的代码里。</p>
+<h2 id="2-框架替你做了什么">2. 框架替你做了什么</h2>
+<p>把前五课里框架承担的工作列出来，分成两类。</p>
+<p><strong>第一类：循环本身。</strong> 这部分本课练习全写了，核心是 <code>loop.go</code>（276 行，不含注释和空行）加 <code>state.go</code>（55 行）：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>工作</th>
+<th>练习里的实现</th>
+<th>对应前面哪一课</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工具循环和停止条件</td>
+<td><code>Agent.Run</code> 的 <code>for</code> 循环；<code>MaxSteps</code>、<code>MaxTokens</code></td>
+<td>3.2</td>
+</tr>
+<tr>
+<td>工具错误交给模型</td>
+<td><code>runOne</code> 把错误、panic、超时都变成 <code>IsError</code> 结果；未知工具列出可用工具</td>
+<td>2.1、3.2</td>
+</tr>
+<tr>
+<td>参数校验</td>
+<td><code>Decode[T]</code>：严格解码，多余字段也算错，返回 <code>*ArgError</code></td>
+<td>1.3、2.1</td>
+</tr>
+<tr>
+<td>并发执行</td>
+<td><code>execute</code>：信号量限流，结果按调用顺序写回</td>
+<td>0.1、4.2</td>
+</tr>
+<tr>
+<td>模型调用重试</td>
+<td><code>generate</code>：只重试 <code>*RetryableError</code>，指数退避，<code>Sleep</code> 可注入</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td>人工审批</td>
+<td><code>NeedsApproval</code> → <code>State.Pending</code> → <code>Decide</code> → 恢复</td>
+<td>3.4、4.2、4.5</td>
+</tr>
+<tr>
+<td>可序列化状态</td>
+<td><code>State</code> 直接 <code>json.Marshal</code></td>
+<td>3.5</td>
+</tr>
+<tr>
+<td>恢复时不重复执行</td>
+<td><code>State.Done</code></td>
+<td>3.4、4.4</td>
+</tr>
+<tr>
+<td>观测</td>
+<td><code>OnStep</code> 回调</td>
+<td>第 7 模块</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>第二类：循环外面的东西。</strong> 这部分练习只做了一小块（<code>provider.go</code> 的请求编码），其余是你自己写时要掂量的工作量：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>工作</th>
+<th>难在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>多家模型的请求和响应格式</td>
+<td>工具调用、工具结果、system 指令、推理内容，每家的结构都不同，见第 5 节</td>
+</tr>
+<tr>
+<td>流式</td>
+<td>每家的流式事件不同；工具参数是分片到达的 JSON，要拼起来再解析；中途断开要能取消</td>
+</tr>
+<tr>
+<td>推理内容的保留</td>
+<td>推理模型的 reasoning item 或 thinking block 要在下一轮原样传回，否则缓存失效或报错（1.4、1.5 课）</td>
+</tr>
+<tr>
+<td>前端协议</td>
+<td>把事件流转成 UI 能渲染的消息（AI SDK 的 UI 消息流、<code>useChat</code>）</td>
+</tr>
+<tr>
+<td>持久化执行</td>
+<td>审批隔天才来、进程重启、多实例部署时，从数据库恢复（Mastra 的 storage、Eino 的 CheckPointStore、LangGraph 的 checkpointer）</td>
+</tr>
+<tr>
+<td>多 agent 编排</td>
+<td>handoff、子 agent 的上下文隔离和上限（3.3、4.2、4.3）</td>
+</tr>
+<tr>
+<td>trace 和调试界面</td>
+<td>OpenAI 的 trace 后台、Mastra Studio、LangGraph Studio</td>
+</tr>
+<tr>
+<td>MCP 客户端</td>
+<td>协议版本协商、传输、MRTR（2.2、4.4）</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一类是“一次写好就不太变”的代码，几百行，测试好写。第二类是“跟着外部世界变”的代码：模型供应商改了 API，你就得改。<strong>框架真正值钱的是第二类。</strong> 如果你的项目只用一家模型、不需要流式 UI、状态存在自己的数据库里，第二类里大部分你用不上，自己写循环的成本就很低。</p>
+<h2 id="3-框架的代价">3. 框架的代价</h2>
+<h3 id="31-抽象遮住了-prompt">3.1 抽象遮住了 prompt</h3>
+<p>框架最终都是在拼一个 HTTP 请求。出问题时你要回答的是“模型这一轮到底看到了什么”。前五课的测试几乎都在做同一件事：拿到模型收到的 prompt，检查最后一条消息长什么样。用框架时，这一步需要框架提供钩子（AI SDK 的 <code>doGenerateCalls</code>、OpenAI Agents SDK 的 <code>ModelRequest</code>），而它看到的往往是框架内部的中间格式，不是最终发出去的 JSON。</p>
+<p>自己写时，<code>Request</code> 就是你定义的结构，<code>AnthropicBody</code> / <code>OpenAIResponsesBody</code> 的输出就是要发出去的东西，测试直接对比 JSON 字符串（练习的 <code>TestAnthropicEncoding</code>）。</p>
+<h3 id="32-默认值和版本">3.2 默认值和版本</h3>
+<p>第 1 节那张表是一个时间点的快照。框架升级时默认值可能变：LangGraph 的递归上限在 1.0.6–1.1.3 是 10,000，从 1.1.4 起是 10,007（4.1 课）；AI SDK 7 把 <code>stepCountIs</code> 改名为 <code>isStepCount</code>、把工具上的 <code>needsApproval</code> 废弃，并且把结果上的 <code>usage</code> 从“最后一步”改成了“所有步累计”（4.5 课）。后一个改动不会让代码编译失败，只会让你的计费数字悄悄变大。</p>
+<p>发版频率（npm registry，2026-12-02 查询，只数正式版，不含 alpha / beta）：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>包</th>
+<th>最新正式版</th>
+<th>近 30 天正式版数</th>
+<th>近 365 天正式版数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ai</code></td>
+<td>7.0.187（2026-12-01）</td>
+<td>57</td>
+<td>694</td>
+</tr>
+<tr>
+<td><code>@langchain/langgraph</code></td>
+<td>1.7.6（2026-12-01）</td>
+<td>8</td>
+<td>68</td>
+</tr>
+<tr>
+<td><code>@mastra/core</code></td>
+<td>1.86.0（2026-11-25）</td>
+<td>5</td>
+<td>102</td>
+</tr>
+<tr>
+<td><code>@openai/agents</code></td>
+<td>0.23.1（2026-12-01）</td>
+<td>3</td>
+<td>75</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ai</code> 平均每天将近两个正式版；<code>@mastra/core</code> 正式版不多，但 1.87.0 的 alpha 在 2026-11-29 到 12-02 四天里发了 12 个（alpha.9 到 alpha.20）。4.5 课写课时用的是 <code>ai</code> 7.0.183、<code>@openai/agents</code> 0.22.0，六天后分别到了 7.0.187 和 0.23.1。<code>@openai/agents</code> 还在 0.x，按语义化版本的约定，minor 升级就可以有破坏性变更。</p>
+<p>这不是说频繁发版不好（修 bug、跟进模型新特性都需要），而是说：用了框架，你要么锁版本、定期升级并重跑测试，要么接受行为在你不知情时变化。前五课的练习都把版本写死在 <code>go.mod</code> / <code>package.json</code> 里，就是这个原因。</p>
+<h3 id="33-状态格式被框架定义">3.3 状态格式被框架定义</h3>
+<p>审批和恢复的状态，在 AI SDK 是消息历史，在 OpenAI Agents SDK 是 <code>RunState.toString()</code>，在 Mastra 是 storage 里的快照，在 Eino 是 gob 编码的 checkpoint。这些格式由框架决定，并且和版本绑定：4.5 课提到 <code>RunState</code> 恢复时要传“同样定义的” agent，工具改名后旧状态就恢复不了。</p>
+<p>如果审批可能隔几天才处理，那么框架升级、工具改名、部署新版本都可能发生在“挂起”和“恢复”之间。自己定义的 <code>State</code> 是普通 JSON，字段含义你清楚，迁移脚本你能写。</p>
+<h3 id="34-依赖体积">3.4 依赖体积</h3>
+<p>4.5 课的练习装了三个框架，<code>node_modules</code> 是 229 MB、173 个顶层包（<code>package-lock.json</code> 里 257 个包）。本课练习只用 Go 标准库，没有第三方依赖。依赖多意味着供应链风险和安全更新的工作量多，这在内网部署、合规审计严格的环境里是实打实的成本。</p>
+<h2 id="4-练习代码一个不用框架的循环">4. 练习代码：一个不用框架的循环</h2>
+<h3 id="41-类型">4.1 类型</h3>
+<div class="hl"><pre><span></span><code><span class="kd">type</span><span class="w"> </span><span class="nx">Message</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">Role</span><span class="w">        </span><span class="nx">Role</span><span class="w">         </span><span class="c1">// user / assistant / tool</span>
+<span class="w">    </span><span class="nx">Text</span><span class="w">        </span><span class="kt">string</span>
+<span class="w">    </span><span class="nx">ToolCalls</span><span class="w">   </span><span class="p">[]</span><span class="nx">ToolCall</span><span class="w">   </span><span class="c1">// assistant 要调的工具</span>
+<span class="w">    </span><span class="nx">ToolResults</span><span class="w"> </span><span class="p">[]</span><span class="nx">ToolResult</span><span class="w"> </span><span class="c1">// tool 消息里的结果</span>
+<span class="p">}</span>
+
+<span class="kd">type</span><span class="w"> </span><span class="nx">Model</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">Generate</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="w"> </span><span class="nx">Request</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">Response</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="kd">type</span><span class="w"> </span><span class="nx">Tool</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">Spec</span><span class="w">          </span><span class="nx">ToolSpec</span>
+<span class="w">    </span><span class="nx">Run</span><span class="w">           </span><span class="kd">func</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">args</span><span class="w"> </span><span class="nx">json</span><span class="p">.</span><span class="nx">RawMessage</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">NeedsApproval</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">args</span><span class="w"> </span><span class="nx">json</span><span class="p">.</span><span class="nx">RawMessage</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>消息格式是你自己的，和任何一家 API 都不一样。好处是循环和工具都不依赖供应商；代价是要写翻译层（第 5 节）。</p>
+<p><code>Tool.Run</code> 拿到的是原始 JSON，用 <code>Decode[T]</code> 解码。<code>Decode</code> 开了 <code>DisallowUnknownFields</code>：模型多传一个字段也算参数错误。这比 JSON Schema 的 <code>additionalProperties: false</code> 多了一道保险，因为不是每家模型都严格遵守 schema。</p>
+<h3 id="42-循环">4.2 循环</h3>
+<p><code>Agent.Run(ctx, st)</code> 是唯一入口。新对话、审批后的恢复、崩溃后的重放都调它，区别只在 <code>st</code> 里有什么：</p>
+<ol>
+<li>如果最后一条消息是带工具调用的 assistant 消息（说明上次停在工具这一步），先处理这些调用。</li>
+<li>进入循环：检查 <code>ctx</code>、步数上限、token 预算；调模型；记步数和用量；没有工具调用就结束；有就处理调用，然后继续。</li>
+</ol>
+<p><strong>步数上限数的是模型调用次数，检查在调模型之前。</strong> <code>MaxSteps=2</code>、模型一直要工具：调用 2 次，两次要的工具都执行，第 3 次调用前停下。这和 AI SDK、Mastra、OpenAI Agents SDK 的数法一致（4.5 课的对比测试）。不同的是结束方式：</p>
+<div class="hl"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">MaxSteps</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">st</span><span class="p">.</span><span class="nx">Steps</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">MaxSteps</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">result</span><span class="p">(</span><span class="nx">StopMaxSteps</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">),</span><span class="w"> </span><span class="nx">ErrMaxSteps</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>既返回 <code>Stop</code> 字段，也返回错误。Go 里调用方很难忽略一个非 nil 的 error，这样“撞到上限”就不会被当成“模型回答了一个空字符串”（<code>TestMaxStepsIsAnErrorNotAnEmptyAnswer</code>）。token 预算同理（<code>TestTokenBudget</code>）。</p>
+<h3 id="43-错误都交给模型">4.3 错误都交给模型</h3>
+<p><code>TestErrorsGoBackToTheModel</code> 依次测了四种：工具返回错误（<code>订单 Z9 不存在</code>）、工具不存在（<code>unknown tool "cancel_order"; available tools: lookup_order, refund</code>）、参数类型不对、多了一个字段。四种都作为 <code>IsError: true</code> 的结果交给模型，循环继续。</p>
+<p><code>TestToolPanicAndTimeoutAreContained</code>：一个工具 panic、另一个工具超过 <code>ToolTimeout</code>。panic 被 <code>recover</code> 成错误结果，超时的工具通过 <code>ctx</code> 被取消，结果是 <code>tool timed out after 20ms</code>，两个结果按调用顺序写在同一条 tool 消息里。注意超时依赖工具自己响应 <code>ctx.Done()</code>；一个不看 <code>ctx</code> 的工具会一直阻塞。这一点所有框架都一样，框架也没法强行终止一个 goroutine 或一个 Promise。</p>
+<h3 id="44-并发和重试">4.4 并发和重试</h3>
+<p><code>execute</code> 用一个带缓冲的 channel 当信号量。<code>TestConcurrencyLimitAndResultOrder</code> 用三个各等 15 毫秒的查询，<code>Concurrency</code> 为 0、1、2 时，同时在执行的峰值分别是 3、1、2，结果顺序始终是 c1、c2、c3。</p>
+<p><code>generate</code> 只重试 <code>*RetryableError</code>。哪些错误可以重试由 provider 适配层判断：429、5xx、连接重置可以；400（请求本身有问题）不行，重试多少次都一样。<code>TestRetryOnlyRetryableErrors</code> 测了三种情况：两次 429/503 后成功（退避 200ms、400ms）；400 立即失败、只调用一次；重试次数用完后报错，错误信息里有尝试次数。<code>Sleep</code> 可以注入，测试不用真等。</p>
+<h3 id="45-审批状态是你的">4.5 审批：状态是你的</h3>
+<div class="hl"><pre><span></span><code><span class="kd">type</span><span class="w"> </span><span class="nx">State</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">Messages</span><span class="w"> </span><span class="p">[]</span><span class="nx">Message</span>
+<span class="w">    </span><span class="nx">Steps</span><span class="w">    </span><span class="kt">int</span>
+<span class="w">    </span><span class="nx">Usage</span><span class="w">    </span><span class="nx">Usage</span>
+<span class="w">    </span><span class="nx">Pending</span><span class="w">  </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="nx">PendingCall</span><span class="w"> </span><span class="c1">// 等审批的调用</span>
+<span class="w">    </span><span class="nx">Done</span><span class="w">     </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="nx">ToolResult</span><span class="w">  </span><span class="c1">// 已经执行过的调用</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>流程：</p>
+<ol>
+<li>模型要 <code>refund(A2, 800)</code>，<code>NeedsApproval</code> 返回 true。循环把它放进 <code>Pending</code>，记下参数指纹，返回 <code>StopApproval</code>。</li>
+<li>你把 <code>State</code> 存进数据库，把 <code>st.Undecided()</code> 展示给审批人，界面上带着指纹。</li>
+<li>审批人决定后，调用 <code>st.Decide(callID, fingerprint, Decision{...})</code>，再 <code>Run</code>。</li>
+</ol>
+<p><code>TestApprovalAcrossInstances</code> 在第 2、3 步之间把 <code>State</code> 序列化再反序列化，交给新的 <code>Agent</code> 和新的模型对象，第二个模型只被调用一次，退款执行一次。</p>
+<p><strong>指纹</strong>是工具名加参数的 SHA-256。它在两处起作用（<code>TestTamperedStateIsRejected</code>）：</p>
+<ul>
+<li><code>Decide</code> 收到的指纹必须和待审批调用的指纹一致。审批界面展示的是 A2，送回来的决定却是针对 B9 的，就拒绝。</li>
+<li>恢复执行前重新计算对话里那次调用的指纹。批准之后，如果存储里的参数被改了，<code>Run</code> 返回错误，工具不执行。</li>
+</ul>
+<p>这和 4.5 课 AI SDK 的 <code>experimental_toolApprovalSecret</code> 解决的是同一个问题，但这里状态存在服务端，用不着 HMAC 密钥：攻击者拿不到状态。如果你的状态要交给客户端保存，就要像 AI SDK 那样用服务端密钥签名。</p>
+<p><strong>拒绝</strong>时模型看到 <code>not approved: 超过单笔额度</code>（<code>TestDenialReachesTheModelWithReason</code>）。</p>
+<h3 id="46-恢复时不重复执行">4.6 恢复时不重复执行</h3>
+<p><code>Done</code> 记录每个已经执行过的调用的结果。处理调用时先查 <code>Done</code>，有就直接用。两个测试：</p>
+<ul>
+<li><code>TestMixedStepRunsSafeCallsOnceAndWaits</code>：同一步里模型要了查询（不需要审批）和大额退款（需要审批）。查询立刻执行，结果进 <code>Done</code>，然后停下等审批。审批前再调一次 <code>Run</code>：不执行任何工具、不调模型，仍然返回 <code>StopApproval</code>。批准后恢复：查询不重复执行，退款执行一次，两个结果按调用顺序放在同一条 tool 消息里。</li>
+<li><code>TestResumeAfterCrashDoesNotRepeatSideEffects</code>：退款执行完、结果进了 <code>Done</code>，但工具结果还没写进对话，<code>ctx</code> 就被取消了（模拟进程停止）。用这时的状态恢复，退款不会再执行，模型看到的是第一次执行的结果。</li>
+</ul>
+<p>这里要说清楚边界：<code>Done</code> 只有在<strong>写进数据库之后</strong>才有用。如果工具执行完、<code>Done</code> 还没落盘进程就挂了，恢复时这个调用还会再执行一次。<code>Done</code> 保证的是“我这边不重复发起”，要做到“下游只生效一次”，得把调用 ID 作为幂等键传给下游（支付、发邮件），由下游去重。练习 3 就是做这件事。4.2 课讲过“批准不等于恰好一次”，是同一个问题。</p>
+<h2 id="5-翻译层provider-之间差在哪">5. 翻译层：provider 之间差在哪</h2>
+<p><code>provider.go</code> 把同一份对话编码成两家的请求体。练习的测试用的是同一组消息：用户提问、模型调用 <code>lookup_order</code>、工具返回错误。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>Anthropic Messages</th>
+<th>OpenAI Responses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>系统指令</td>
+<td>顶层 <code>system</code></td>
+<td>顶层 <code>instructions</code></td>
+</tr>
+<tr>
+<td>对话结构</td>
+<td><code>messages</code>，每条有 <code>role</code> 和 <code>content</code> 块列表</td>
+<td><code>input</code>，item 列表；工具调用和结果各是一个独立 item</td>
+</tr>
+<tr>
+<td>工具调用</td>
+<td>assistant 消息里的 <code>tool_use</code> 块，<code>input</code> 是<strong>对象</strong></td>
+<td><code>function_call</code> item，<code>arguments</code> 是 <strong>JSON 字符串</strong></td>
+</tr>
+<tr>
+<td>工具结果</td>
+<td><strong>role=user</strong> 的消息里的 <code>tool_result</code> 块，用 <code>tool_use_id</code> 对应</td>
+<td><code>function_call_output</code> item，用 <code>call_id</code> 对应</td>
+</tr>
+<tr>
+<td>错误标记</td>
+<td><code>is_error: true</code></td>
+<td>没有对应字段，练习在 <code>output</code> 前加 <code>ERROR:</code></td>
+</tr>
+<tr>
+<td>工具定义</td>
+<td><code>name</code>、<code>description</code>、<code>input_schema</code></td>
+<td><code>type: "function"</code>、<code>name</code>、<code>description</code>、<code>parameters</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>这只是请求编码，而且只覆盖了文字和函数工具。完整的翻译层还要处理：响应解码（练习 2 写 Responses 的解码）；流式事件；推理内容（Responses 的 reasoning item、Anthropic 的 thinking 块要原样传回）；图片和文件；各家内置工具（web search、code interpreter、computer use）；错误码到“能不能重试”的映射。</p>
+<p><strong>这一层是框架最值钱的地方，也是自己写最容易低估的地方。</strong> 一个折中做法：循环自己写，模型调用用官方 SDK（<code>openai-go</code>、<code>anthropic-sdk-go</code>、各家的 TS / Python SDK），你只写“官方 SDK 的类型 ↔ 你的 <code>Message</code>”这一层映射。官方 SDK 跟着 API 走，类型齐全，比自己拼 JSON 稳。</p>
+<h2 id="6-怎么决定">6. 怎么决定</h2>
+<p>按下面的问题依次判断，前面的问题优先：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>倾向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>是不是只需要一次模型调用（加检索、加几个示例）？</td>
+<td>不要 agent，更不要框架。Anthropic 那篇文章的原话：很多应用优化单次调用就够了</td>
+</tr>
+<tr>
+<td>流程是不是固定的几步？</td>
+<td>写成普通代码（函数调用、<code>if</code>）或 workflow，不需要 agent 循环</td>
+</tr>
+<tr>
+<td>要不要支持多家模型、流式 UI？</td>
+<td>要：用 AI SDK 这类模型层，或者至少用官方 SDK</td>
+</tr>
+<tr>
+<td>审批或长任务要不要跨天、跨进程恢复？</td>
+<td>要：要么用带持久化的框架（Mastra、LangGraph、Eino），要么自己把 <code>State</code> 存进数据库。后者在你已经有数据库和任务队列时往往更简单</td>
+</tr>
+<tr>
+<td>状态格式要不要和你的业务数据库、审计系统对齐？</td>
+<td>要：倾向自己写，或者只用框架的模型层</td>
+</tr>
+<tr>
+<td>团队要不要现成的 trace、调试界面？</td>
+<td>要：框架的优势明显；自己写就要接 OpenTelemetry（第 7 模块）</td>
+</tr>
+<tr>
+<td>有没有严格的依赖审计、内网部署要求？</td>
+<td>有：倾向自己写或少依赖</td>
+</tr>
+<tr>
+<td>是在快速验证还是长期维护？</td>
+<td>验证阶段用框架快；长期维护时，框架的升级成本要算进去</td>
+</tr>
+</tbody>
+</table></div>
+<p>几种常见的组合：</p>
+<ul>
+<li><strong>全用框架</strong>：Next.js 产品，用 AI SDK 的 <code>ToolLoopAgent</code> 和 <code>useChat</code>，多家模型，审批少。</li>
+<li><strong>框架做模型层，循环自己写</strong>：用 AI SDK 的 <code>generateText</code>（一步）或官方 SDK 调模型，循环、状态、审批自己写。这样多家模型的翻译和流式由框架负责，业务规则在你手里。</li>
+<li><strong>全部自己写</strong>：Go 后端服务，一家模型，状态在 Postgres，审批走已有的工单系统。本课练习就是这种的骨架。</li>
+</ul>
+<p>无论选哪种，有一条原则都成立：<strong>工具的业务逻辑不要依赖框架。</strong> 练习里 <code>shop</code> 的查询和退款是普通函数，<code>Tool</code> 只是包了一层。4.5 课同一个 <code>Shop</code> 类被三个框架共用，换框架只要换包装。更进一步，把工具放进 MCP 服务端（2.2、4.4 课），任何框架、任何语言都能用。这就是你的“逃生舱”：框架不合适了，换掉它不用重写业务。</p>
+<h2 id="7-练习代码导读">7. 练习代码导读</h2>
+<p><code>projects/29-no-framework/</code>：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>types.go</code></td>
+<td><code>Message</code>、<code>ToolCall</code>、<code>ToolResult</code>、<code>Model</code> 接口、<code>Tool</code>、<code>ArgError</code>、<code>Decode[T]</code></td>
+</tr>
+<tr>
+<td><code>loop.go</code></td>
+<td><code>Agent</code>、<code>Run</code>、上限、重试、<code>handleCalls</code>（未知工具、审批、<code>Done</code>）、<code>execute</code>（并发）、<code>runOne</code>（超时、panic）</td>
+</tr>
+<tr>
+<td><code>state.go</code></td>
+<td><code>State</code>、<code>PendingCall</code>、<code>Decide</code>、<code>Undecided</code>、序列化</td>
+</tr>
+<tr>
+<td><code>provider.go</code></td>
+<td><code>AnthropicBody</code>、<code>OpenAIResponsesBody</code></td>
+</tr>
+<tr>
+<td><code>util.go</code></td>
+<td>参数指纹</td>
+</tr>
+<tr>
+<td><code>agent_test.go</code></td>
+<td>15 个测试</td>
+</tr>
+</tbody>
+</table></div>
+<div class="hl"><pre><span></span><code>cd projects/29-no-framework
+make test   # go vet + go test -race
+</code></pre></div>
+
+<h2 id="8-常见的坑">8. 常见的坑</h2>
+<ul>
+<li><strong>以为框架之间的“步数”是一回事。</strong> 七个框架七种默认值、三种数法，见第 1 节。</li>
+<li><strong>自己写循环时没有上限。</strong> <code>MaxSteps: 0</code> 表示不限，模型陷入循环时会一直花钱。永远设一个。</li>
+<li><strong>撞到上限时返回空字符串。</strong> 和 AI SDK、Mastra 一样的问题。返回错误，或至少返回一个调用方必须检查的状态。</li>
+<li><strong>工具错误直接 <code>return err</code> 中止整个循环。</strong> 大多数工具错误应该交给模型，让它换个参数或换个工具。只有“继续下去没有意义”的错误（<code>ctx</code> 取消、状态被篡改、预算用完）才中止。</li>
+<li><strong>重试所有模型错误。</strong> 400 重试多少次都一样，还会浪费配额。只重试 429、5xx、网络错误。</li>
+<li><strong>工具结果按完成顺序写回。</strong> 并发执行时完成顺序不确定，写回要按调用顺序，否则同样的输入每次 prompt 不一样，缓存命中率也会下降（1.5 课）。</li>
+<li><strong>审批界面展示的参数和执行的参数没有绑定。</strong> 用指纹或签名。</li>
+<li><strong>以为记了 <code>Done</code> 就是恰好一次。</strong> <code>Done</code> 没落盘时进程挂了，调用还会再执行。下游要用调用 ID 做幂等键。</li>
+<li><strong>工具不响应 <code>ctx</code>。</strong> 超时和取消都靠它；不看 <code>ctx</code> 的工具没法被中断。</li>
+<li><strong>低估翻译层。</strong> 两家 API 的工具结果格式就差这么多，还没算流式和推理内容。能用官方 SDK 就别手拼 JSON。</li>
+<li><strong>框架升级不重跑测试。</strong> AI SDK 7 把 <code>usage</code> 改成了累计所有步，不会编译失败，但计费数字会变。</li>
+</ul>
+<h2 id="9-练习">9. 练习</h2>
+<h3 id="练习-1读懂并跑通必做">练习 1：读懂并跑通（必做）</h3>
+<ul>
+<li><code>make test</code>，15 个测试全部通过。</li>
+<li>读 <code>TestMixedStepRunsSafeCallsOnceAndWaits</code>，回答：第二次 <code>Run</code>（审批前）为什么既不执行工具也不调模型？如果去掉 <code>Done</code>，第三次 <code>Run</code> 时会发生什么？</li>
+<li>把 <code>TestMaxStepsIsAnErrorNotAnEmptyAnswer</code> 的 <code>MaxSteps</code> 改成 3，先预测模型调用次数和查询次数，再跑。</li>
+<li>在第 1 节的表里，找出两个“设成同一个数字、模型调用次数却不同”的框架，说明原因。</li>
+</ul>
+<h3 id="练习-2直接调-responses-api必做">练习 2：直接调 Responses API（必做）</h3>
+<p>不用任何 SDK，用 <code>net/http</code> 实现一个 <code>Model</code>：</p>
+<div class="hl"><pre><span></span><code><span class="kd">type</span><span class="w"> </span><span class="nx">ResponsesModel</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">BaseURL</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="c1">// 例如 https://api.openai.com/v1</span>
+<span class="w">    </span><span class="nx">APIKey</span><span class="w">  </span><span class="kt">string</span>
+<span class="w">    </span><span class="nx">Model</span><span class="w">   </span><span class="kt">string</span>
+<span class="w">    </span><span class="nx">Client</span><span class="w">  </span><span class="o">*</span><span class="nx">http</span><span class="p">.</span><span class="nx">Client</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<ul>
+<li>请求体用 <code>OpenAIResponsesBody</code>，加上 <code>model</code> 字段，POST 到 <code>BaseURL + "/responses"</code>。</li>
+<li>写 <code>DecodeOpenAIResponse(raw []byte) (Response, error)</code>：<code>message</code> item 里 <code>output_text</code> 的文字拼起来；<code>function_call</code> item 变成 <code>ToolCall</code>（<code>arguments</code> 是字符串，要转成 <code>json.RawMessage</code>）；读 <code>usage.input_tokens</code>、<code>usage.output_tokens</code>；其他类型的 item 先忽略。</li>
+<li>429、5xx、连接错误返回 <code>*RetryableError</code>；其他非 200 直接返回错误。</li>
+<li>用 <code>httptest.NewServer</code> 写测试：第一次返回 429，第二次返回一个工具调用（前面带一个 <code>reasoning</code> item），第三次返回文字。断言最终回答、累计用量、请求次数、请求头里的 <code>Authorization</code>，以及第三次请求的 <code>input</code> 最后一项是 <code>function_call_output</code>。再写一个测试：服务端一直返回 400，<code>MaxRetries=3</code> 时只请求一次。</li>
+<li>模型偶尔给出不是合法 JSON 的 <code>arguments</code>。解码时怎么处理，才能让循环把它当成参数错误交给模型，而不是整个请求失败？</li>
+</ul>
+<h3 id="练习-3checkpoint-和幂等键选做">练习 3：checkpoint 和幂等键（选做）</h3>
+<ul>
+<li>给 <code>Agent</code> 加 <code>Checkpoint func(*State) error</code>：在调用结果写进 <code>Done</code> 之后、tool 消息追加之后、最终回答之后各调用一次；返回错误就中止运行。</li>
+<li>在 <code>runOne</code> 里把调用 ID 放进 <code>ctx</code>，提供 <code>CallID(ctx) string</code>，下游服务用它当幂等键。</li>
+<li>写一个测试：工具执行了，但写 <code>Done</code> 的那次 checkpoint 失败（模拟进程挂了）；从“数据库”里最后一次保存的状态恢复，工具会再执行一次，但下游按幂等键去重，只扣一次款。</li>
+<li>再写一个测试，断言一次“查询 + 回答”的运行里 checkpoint 被调用了几次、每次时对话里有几条消息。</li>
+</ul>
+<h2 id="10-自测题">10. 自测题</h2>
+<ol>
+<li>第 1 节表里的七个框架，上限有哪三种数法？撞到上限有哪两种结束方式？</li>
+<li>框架替你做的工作里，哪一类是“写一次就不太变”的，哪一类是“跟着外部世界变”的？各举三个例子。</li>
+<li>Anthropic 那篇文章对框架的主要担心是什么？它的建议是什么？</li>
+<li>AI SDK 7 把结果上的 <code>usage</code> 改成累计所有步。这种改动为什么比改名更危险？</li>
+<li>练习的循环里，哪些错误交给模型，哪些错误中止运行？为什么这样分？</li>
+<li>为什么只重试 <code>*RetryableError</code>？谁来决定一个错误是不是可重试的？</li>
+<li>并发执行工具时，结果为什么要按调用顺序写回？</li>
+<li>参数指纹在哪两个地方检查？分别防什么？为什么这里不需要 HMAC 密钥，而 AI SDK 需要？</li>
+<li><code>Done</code> 能保证一个调用恰好执行一次吗？还缺什么？</li>
+<li>Anthropic Messages 和 OpenAI Responses 的工具结果格式有哪些不同？</li>
+<li>“框架做模型层，循环自己写”这种组合，框架负责什么、你负责什么？</li>
+<li>为什么说工具的业务逻辑不要依赖框架？怎么做到？</li>
+</ol>
+<h2 id="11-自测题答案">11. 自测题答案</h2>
+<ol>
+<li>数模型调用（OpenAI Agents SDK、Eino、AI SDK、Mastra）、数工具轮（Genkit）、数 super-step（LangGraph）；Claude Agent SDK 数 turn 并把最后的纯文本回答也算一轮，可以看成第四种。结束方式：抛错（LangGraph、OpenAI、Eino、Genkit，Claude 以 <code>error_max_turns</code> 结束）和静默返回空回答（AI SDK、Mastra）。</li>
+<li>不太变的：工具循环和停止条件、错误交给模型、并发执行、重试、审批流程、状态序列化。跟着外部变的：多家模型的请求和响应格式、流式事件、推理内容的保留、前端协议、各家内置工具、MCP 协议版本。</li>
+<li>担心：抽象层遮住了底下的 prompt 和响应，调试困难；让人在简单方案就够时加复杂度；对底层的错误假设是常见的出错原因。建议：先直接用模型 API，很多模式几行代码就能实现；用框架就要弄懂底层代码；走向生产时不要犹豫去减少抽象层。</li>
+<li>改名会让代码编译失败或运行时报错，你一定会发现。语义变化不会报错，代码照常运行，只是数字变了（计费、预算判断都可能悄悄出错），只有测试或账单能发现。</li>
+<li>交给模型：工具返回错误、工具不存在、参数解码失败、工具 panic、工具超时、审批被拒绝。这些都是“模型换个做法可能就行”的错误。中止：<code>ctx</code> 取消、步数或预算用完、模型调用失败且不能再重试、状态被篡改。这些继续下去没有意义，或者继续会造成损害。</li>
+<li>有些错误重试多少次结果都一样（400 请求格式错误、401 鉴权失败），重试只会浪费时间和配额。是不是可重试取决于 HTTP 状态码和错误类型，这是 provider 相关的知识，由 provider 适配层判断并包成 <code>*RetryableError</code>，循环本身不需要知道。</li>
+<li>并发时完成顺序不确定。按完成顺序写回，同样的输入每次给模型的 prompt 都可能不同：行为不可复现，测试不稳定，prompt 缓存命中率也会下降。模型 API 也要求结果和调用对应。</li>
+<li>一处是 <code>Decide</code>：送来的指纹必须和待审批调用一致，防止“审批界面展示的是 A，批准却被用在 B 上”。另一处是恢复执行前：重新计算对话里那次调用的指纹并比对，防止批准之后存储里的参数被改。这里状态存在服务端，攻击者拿不到也改不了状态，指纹只是一致性检查。AI SDK 的标准用法里，消息历史由客户端保存并发回来，客户端可以同时改参数和指纹，所以要用只有服务端知道的密钥做 HMAC 签名。</li>
+<li>不能。<code>Done</code> 只在写进数据库后才生效；如果工具执行完、<code>Done</code> 落盘之前进程挂了，恢复时会再执行一次。还缺下游的幂等：把调用 ID 作为幂等键传给下游，由下游去重。</li>
+<li>Anthropic 的工具结果是 role=user 消息里的 <code>tool_result</code> 块，用 <code>tool_use_id</code> 对应调用，有 <code>is_error</code> 字段；OpenAI Responses 的工具结果是独立的 <code>function_call_output</code> item，用 <code>call_id</code> 对应，没有错误标记字段。另外工具调用的参数，Anthropic 是对象，OpenAI 是 JSON 字符串。</li>
+<li>框架（或官方 SDK）负责：多家模型的请求和响应格式、流式事件、推理内容、重试的底层细节。你负责：循环、停止条件、错误怎么交给模型、审批、状态格式和持久化、幂等。</li>
+<li>换框架、或者框架升级出了问题时，业务逻辑不用重写；也方便在不同框架、不同语言之间共用。做法：工具的业务逻辑写成普通函数或类，框架的工具定义只做一层包装；更进一步，把工具放进 MCP 服务端。</li>
+</ol>
+<h2 id="12-参考答案">12. 参考答案</h2>
+<h3 id="练习-1">练习 1</h3>
+<ul>
+<li>第二次 <code>Run</code> 时，最后一条消息是带工具调用的 assistant 消息，所以先处理这些调用：查询在 <code>Done</code> 里，直接用；退款在 <code>Pending</code> 里但还没有决定，所以 <code>waiting</code> 为 true，直接返回 <code>StopApproval</code>，不追加 tool 消息，也不进循环调模型。如果去掉 <code>Done</code>，第三次 <code>Run</code> 时查询会再执行一次（这个例子里查询没有副作用，但如果换成发邮件就重复了）。</li>
+<li><code>MaxSteps=3</code>：模型调用 3 次，查询 3 次（脚本里正好有 3 个工具调用），然后返回 <code>ErrMaxSteps</code>。</li>
+<li>Eino 的 <code>MaxIterations</code> 和 Genkit 的 <code>WithMaxTurns</code>：都设成 2，Eino 调模型 2 次，Genkit 调 3 次。Eino 数模型调用；Genkit 数工具轮，第 1、2 轮工具都执行后，第 3 次调模型时它还要工具，才报超限。</li>
+</ul>
+<h3 id="练习-2">练习 2</h3>
+<p><code>responses_model.go</code>：</p>
+<div class="hl"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">noframework</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s">"bytes"</span>
+<span class="w">    </span><span class="s">"context"</span>
+<span class="w">    </span><span class="s">"encoding/json"</span>
+<span class="w">    </span><span class="s">"fmt"</span>
+<span class="w">    </span><span class="s">"io"</span>
+<span class="w">    </span><span class="s">"net/http"</span>
+<span class="p">)</span>
+
+<span class="c1">// ResponsesModel 用 net/http 直接调 OpenAI Responses API，不用任何 SDK。</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">ResponsesModel</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">BaseURL</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="c1">// 例如 https://api.openai.com/v1</span>
+<span class="w">    </span><span class="nx">APIKey</span><span class="w">  </span><span class="kt">string</span>
+<span class="w">    </span><span class="nx">Model</span><span class="w">   </span><span class="kt">string</span>
+<span class="w">    </span><span class="nx">Client</span><span class="w">  </span><span class="o">*</span><span class="nx">http</span><span class="p">.</span><span class="nx">Client</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">m</span><span class="w"> </span><span class="o">*</span><span class="nx">ResponsesModel</span><span class="p">)</span><span class="w"> </span><span class="nx">Generate</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="w"> </span><span class="nx">Request</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">Response</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">body</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">OpenAIResponsesBody</span><span class="p">(</span><span class="nx">req</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">body</span><span class="p">[</span><span class="s">"model"</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">m</span><span class="p">.</span><span class="nx">Model</span>
+<span class="w">    </span><span class="nx">b</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">json</span><span class="p">.</span><span class="nx">Marshal</span><span class="p">(</span><span class="nx">body</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">{},</span><span class="w"> </span><span class="nx">err</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">hreq</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">http</span><span class="p">.</span><span class="nx">NewRequestWithContext</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">http</span><span class="p">.</span><span class="nx">MethodPost</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="p">.</span><span class="nx">BaseURL</span><span class="o">+</span><span class="s">"/responses"</span><span class="p">,</span><span class="w"> </span><span class="nx">bytes</span><span class="p">.</span><span class="nx">NewReader</span><span class="p">(</span><span class="nx">b</span><span class="p">))</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">{},</span><span class="w"> </span><span class="nx">err</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">hreq</span><span class="p">.</span><span class="nx">Header</span><span class="p">.</span><span class="nx">Set</span><span class="p">(</span><span class="s">"Content-Type"</span><span class="p">,</span><span class="w"> </span><span class="s">"application/json"</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">hreq</span><span class="p">.</span><span class="nx">Header</span><span class="p">.</span><span class="nx">Set</span><span class="p">(</span><span class="s">"Authorization"</span><span class="p">,</span><span class="w"> </span><span class="s">"Bearer "</span><span class="o">+</span><span class="nx">m</span><span class="p">.</span><span class="nx">APIKey</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">client</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">m</span><span class="p">.</span><span class="nx">Client</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">client</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">http</span><span class="p">.</span><span class="nx">DefaultClient</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">resp</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">Do</span><span class="p">(</span><span class="nx">hreq</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">ctx</span><span class="p">.</span><span class="nx">Err</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">{},</span><span class="w"> </span><span class="nx">ctx</span><span class="p">.</span><span class="nx">Err</span><span class="p">()</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">{},</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">RetryableError</span><span class="p">{</span><span class="nx">err</span><span class="p">}</span><span class="w"> </span><span class="c1">// 连接层错误可以重试</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">defer</span><span class="w"> </span><span class="nx">resp</span><span class="p">.</span><span class="nx">Body</span><span class="p">.</span><span class="nx">Close</span><span class="p">()</span>
+<span class="w">    </span><span class="nx">raw</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">io</span><span class="p">.</span><span class="nx">ReadAll</span><span class="p">(</span><span class="nx">io</span><span class="p">.</span><span class="nx">LimitReader</span><span class="p">(</span><span class="nx">resp</span><span class="p">.</span><span class="nx">Body</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="o">&lt;&lt;</span><span class="mi">20</span><span class="p">))</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">{},</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">RetryableError</span><span class="p">{</span><span class="nx">err</span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">resp</span><span class="p">.</span><span class="nx">StatusCode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">http</span><span class="p">.</span><span class="nx">StatusTooManyRequests</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">resp</span><span class="p">.</span><span class="nx">StatusCode</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">{},</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">RetryableError</span><span class="p">{</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Errorf</span><span class="p">(</span><span class="s">"status %d: %s"</span><span class="p">,</span><span class="w"> </span><span class="nx">resp</span><span class="p">.</span><span class="nx">StatusCode</span><span class="p">,</span><span class="w"> </span><span class="nx">raw</span><span class="p">)}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">resp</span><span class="p">.</span><span class="nx">StatusCode</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">http</span><span class="p">.</span><span class="nx">StatusOK</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">{},</span><span class="w"> </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Errorf</span><span class="p">(</span><span class="s">"status %d: %s"</span><span class="p">,</span><span class="w"> </span><span class="nx">resp</span><span class="p">.</span><span class="nx">StatusCode</span><span class="p">,</span><span class="w"> </span><span class="nx">raw</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">DecodeOpenAIResponse</span><span class="p">(</span><span class="nx">raw</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="c1">// DecodeOpenAIResponse 把 Responses API 的响应体翻译回我们自己的 Message。</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">DecodeOpenAIResponse</span><span class="p">(</span><span class="nx">raw</span><span class="w"> </span><span class="p">[]</span><span class="kt">byte</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">Response</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">Output</span><span class="w"> </span><span class="p">[]</span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">Type</span><span class="w">      </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"type"`</span>
+<span class="w">            </span><span class="nx">CallID</span><span class="w">    </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"call_id"`</span>
+<span class="w">            </span><span class="nx">Name</span><span class="w">      </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"name"`</span>
+<span class="w">            </span><span class="nx">Arguments</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"arguments"`</span>
+<span class="w">            </span><span class="nx">Content</span><span class="w">   </span><span class="p">[]</span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="nx">Type</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"type"`</span>
+<span class="w">                </span><span class="nx">Text</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"text"`</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="s">`json:"content"`</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="s">`json:"output"`</span>
+<span class="w">        </span><span class="nx">Usage</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">InputTokens</span><span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="s">`json:"input_tokens"`</span>
+<span class="w">            </span><span class="nx">OutputTokens</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="s">`json:"output_tokens"`</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="s">`json:"usage"`</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">json</span><span class="p">.</span><span class="nx">Unmarshal</span><span class="p">(</span><span class="nx">raw</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">body</span><span class="p">);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">{},</span><span class="w"> </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Errorf</span><span class="p">(</span><span class="s">"decode response: %w"</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">msg</span><span class="w"> </span><span class="nx">Message</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">body</span><span class="p">.</span><span class="nx">Output</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">switch</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">Type</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="s">"message"</span><span class="p">:</span>
+<span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">c</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">Content</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">Type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"output_text"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="nx">msg</span><span class="p">.</span><span class="nx">Text</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">Text</span>
+<span class="w">                </span><span class="p">}</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="s">"function_call"</span><span class="p">:</span>
+<span class="w">            </span><span class="nx">args</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">json</span><span class="p">.</span><span class="nx">RawMessage</span><span class="p">(</span><span class="nx">item</span><span class="p">.</span><span class="nx">Arguments</span><span class="p">)</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">json</span><span class="p">.</span><span class="nx">Valid</span><span class="p">(</span><span class="nx">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="c1">// 模型偶尔给出坏 JSON：原样交给工具，让 Decode 报参数错误</span>
+<span class="w">                </span><span class="nx">args</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">json</span><span class="p">.</span><span class="nx">Marshal</span><span class="p">(</span><span class="nx">item</span><span class="p">.</span><span class="nx">Arguments</span><span class="p">)</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="nx">msg</span><span class="p">.</span><span class="nx">ToolCalls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">msg</span><span class="p">.</span><span class="nx">ToolCalls</span><span class="p">,</span><span class="w"> </span><span class="nx">ToolCall</span><span class="p">{</span><span class="nx">ID</span><span class="p">:</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">CallID</span><span class="p">,</span><span class="w"> </span><span class="nx">Name</span><span class="p">:</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">Name</span><span class="p">,</span><span class="w"> </span><span class="nx">Args</span><span class="p">:</span><span class="w"> </span><span class="nx">args</span><span class="p">})</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="c1">// reasoning 等其他类型这里忽略；要保留推理就得把原始 item 存进 Message，这正是框架帮你做的事之一</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">{</span><span class="nx">Message</span><span class="p">:</span><span class="w"> </span><span class="nx">msg</span><span class="p">,</span><span class="w"> </span><span class="nx">Usage</span><span class="p">:</span><span class="w"> </span><span class="nx">Usage</span><span class="p">{</span><span class="nx">InputTokens</span><span class="p">:</span><span class="w"> </span><span class="nx">body</span><span class="p">.</span><span class="nx">Usage</span><span class="p">.</span><span class="nx">InputTokens</span><span class="p">,</span><span class="w"> </span><span class="nx">OutputTokens</span><span class="p">:</span><span class="w"> </span><span class="nx">body</span><span class="p">.</span><span class="nx">Usage</span><span class="p">.</span><span class="nx">OutputTokens</span><span class="p">}},</span><span class="w"> </span><span class="kc">nil</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>responses_model_test.go</code>：</p>
+<div class="hl"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">noframework</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s">"context"</span>
+<span class="w">    </span><span class="s">"encoding/json"</span>
+<span class="w">    </span><span class="s">"errors"</span>
+<span class="w">    </span><span class="s">"io"</span>
+<span class="w">    </span><span class="s">"net/http"</span>
+<span class="w">    </span><span class="s">"net/http/httptest"</span>
+<span class="w">    </span><span class="s">"sync/atomic"</span>
+<span class="w">    </span><span class="s">"testing"</span>
+<span class="w">    </span><span class="s">"time"</span>
+<span class="p">)</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestResponsesModelEndToEnd</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="nx">atomic</span><span class="p">.</span><span class="nx">Int32</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">bodies</span><span class="w"> </span><span class="p">[]</span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">any</span>
+<span class="w">    </span><span class="nx">srv</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">httptest</span><span class="p">.</span><span class="nx">NewServer</span><span class="p">(</span><span class="nx">http</span><span class="p">.</span><span class="nx">HandlerFunc</span><span class="p">(</span><span class="kd">func</span><span class="p">(</span><span class="nx">w</span><span class="w"> </span><span class="nx">http</span><span class="p">.</span><span class="nx">ResponseWriter</span><span class="p">,</span><span class="w"> </span><span class="nx">r</span><span class="w"> </span><span class="o">*</span><span class="nx">http</span><span class="p">.</span><span class="nx">Request</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">r</span><span class="p">.</span><span class="nx">URL</span><span class="p">.</span><span class="nx">Path</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="s">"/responses"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">r</span><span class="p">.</span><span class="nx">Header</span><span class="p">.</span><span class="nx">Get</span><span class="p">(</span><span class="s">"Authorization"</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="s">"Bearer test-token"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">http</span><span class="p">.</span><span class="nx">Error</span><span class="p">(</span><span class="nx">w</span><span class="p">,</span><span class="w"> </span><span class="s">"bad request"</span><span class="p">,</span><span class="w"> </span><span class="mi">400</span><span class="p">)</span>
+<span class="w">            </span><span class="k">return</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="nx">b</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">io</span><span class="p">.</span><span class="nx">ReadAll</span><span class="p">(</span><span class="nx">r</span><span class="p">.</span><span class="nx">Body</span><span class="p">)</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">any</span>
+<span class="w">        </span><span class="nx">json</span><span class="p">.</span><span class="nx">Unmarshal</span><span class="p">(</span><span class="nx">b</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">body</span><span class="p">)</span>
+<span class="w">        </span><span class="nx">bodies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">bodies</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="p">)</span>
+<span class="w">        </span><span class="k">switch</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">Add</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="mi">1</span><span class="p">:</span>
+<span class="w">            </span><span class="nx">http</span><span class="p">.</span><span class="nx">Error</span><span class="p">(</span><span class="nx">w</span><span class="p">,</span><span class="w"> </span><span class="s">`{"error":"rate limited"}`</span><span class="p">,</span><span class="w"> </span><span class="mi">429</span><span class="p">)</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="mi">2</span><span class="p">:</span>
+<span class="w">            </span><span class="nx">w</span><span class="p">.</span><span class="nx">Write</span><span class="p">([]</span><span class="kt">byte</span><span class="p">(</span><span class="s">`{"output":[{"type":"reasoning","summary":[]},{"type":"function_call","call_id":"call_1","name":"lookup_order","arguments":"{\"orderId\":\"A1\"}"}],"usage":{"input_tokens":50,"output_tokens":12}}`</span><span class="p">))</span>
+<span class="w">        </span><span class="k">default</span><span class="p">:</span>
+<span class="w">            </span><span class="nx">w</span><span class="p">.</span><span class="nx">Write</span><span class="p">([]</span><span class="kt">byte</span><span class="p">(</span><span class="s">`{"output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"订单 A1 金额 120"}]}],"usage":{"input_tokens":80,"output_tokens":9}}`</span><span class="p">))</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}))</span>
+<span class="w">    </span><span class="k">defer</span><span class="w"> </span><span class="nx">srv</span><span class="p">.</span><span class="nx">Close</span><span class="p">()</span>
+
+<span class="w">    </span><span class="nx">s</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">newShop</span><span class="p">()</span>
+<span class="w">    </span><span class="nx">a</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">newAgent</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">ResponsesModel</span><span class="p">{</span><span class="nx">BaseURL</span><span class="p">:</span><span class="w"> </span><span class="nx">srv</span><span class="p">.</span><span class="nx">URL</span><span class="p">,</span><span class="w"> </span><span class="nx">APIKey</span><span class="p">:</span><span class="w"> </span><span class="s">"test-token"</span><span class="p">,</span><span class="w"> </span><span class="nx">Model</span><span class="p">:</span><span class="w"> </span><span class="s">"gpt-test"</span><span class="p">},</span><span class="w"> </span><span class="nx">s</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">a</span><span class="p">.</span><span class="nx">MaxRetries</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">    </span><span class="nx">a</span><span class="p">.</span><span class="nx">Sleep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">Duration</span><span class="p">)</span><span class="w"> </span><span class="kt">error</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">r</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">Run</span><span class="p">(</span><span class="nx">context</span><span class="p">.</span><span class="nx">Background</span><span class="p">(),</span><span class="w"> </span><span class="nx">NewState</span><span class="p">(</span><span class="s">"查 A1"</span><span class="p">))</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">r</span><span class="p">.</span><span class="nx">Text</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="s">"订单 A1 金额 120"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">r</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">equal</span><span class="p">(</span><span class="nx">t</span><span class="p">,</span><span class="w"> </span><span class="nx">r</span><span class="p">.</span><span class="nx">Usage</span><span class="p">,</span><span class="w"> </span><span class="nx">Usage</span><span class="p">{</span><span class="mi">130</span><span class="p">,</span><span class="w"> </span><span class="mi">21</span><span class="p">})</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">Load</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">bodies</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s">"model"</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="s">"gpt-test"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">bodies</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s">"instructions"</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="s">"你是客服 agent"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">"n=%d body=%v"</span><span class="p">,</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">Load</span><span class="p">(),</span><span class="w"> </span><span class="nx">bodies</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">last</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">bodies</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="s">"input"</span><span class="p">].([]</span><span class="kt">any</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">equal</span><span class="p">(</span><span class="nx">t</span><span class="p">,</span><span class="w"> </span><span class="nx">last</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="nx">last</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">any</span><span class="p">{</span><span class="s">"type"</span><span class="p">:</span><span class="w"> </span><span class="s">"function_call_output"</span><span class="p">,</span><span class="w"> </span><span class="s">"call_id"</span><span class="p">:</span><span class="w"> </span><span class="s">"call_1"</span><span class="p">,</span><span class="w"> </span><span class="s">"output"</span><span class="p">:</span><span class="w"> </span><span class="s">`{"orderId":"A1","amount":120}`</span><span class="p">})</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestResponsesModelClientErrorIsNotRetried</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="nx">atomic</span><span class="p">.</span><span class="nx">Int32</span>
+<span class="w">    </span><span class="nx">srv</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">httptest</span><span class="p">.</span><span class="nx">NewServer</span><span class="p">(</span><span class="nx">http</span><span class="p">.</span><span class="nx">HandlerFunc</span><span class="p">(</span><span class="kd">func</span><span class="p">(</span><span class="nx">w</span><span class="w"> </span><span class="nx">http</span><span class="p">.</span><span class="nx">ResponseWriter</span><span class="p">,</span><span class="w"> </span><span class="nx">r</span><span class="w"> </span><span class="o">*</span><span class="nx">http</span><span class="p">.</span><span class="nx">Request</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">n</span><span class="p">.</span><span class="nx">Add</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">        </span><span class="nx">http</span><span class="p">.</span><span class="nx">Error</span><span class="p">(</span><span class="nx">w</span><span class="p">,</span><span class="w"> </span><span class="s">`{"error":"invalid tool schema"}`</span><span class="p">,</span><span class="w"> </span><span class="mi">400</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}))</span>
+<span class="w">    </span><span class="k">defer</span><span class="w"> </span><span class="nx">srv</span><span class="p">.</span><span class="nx">Close</span><span class="p">()</span>
+<span class="w">    </span><span class="nx">a</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">newAgent</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">ResponsesModel</span><span class="p">{</span><span class="nx">BaseURL</span><span class="p">:</span><span class="w"> </span><span class="nx">srv</span><span class="p">.</span><span class="nx">URL</span><span class="p">,</span><span class="w"> </span><span class="nx">Model</span><span class="p">:</span><span class="w"> </span><span class="s">"m"</span><span class="p">},</span><span class="w"> </span><span class="nx">newShop</span><span class="p">())</span>
+<span class="w">    </span><span class="nx">a</span><span class="p">.</span><span class="nx">MaxRetries</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span>
+<span class="w">    </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">Run</span><span class="p">(</span><span class="nx">context</span><span class="p">.</span><span class="nx">Background</span><span class="p">(),</span><span class="w"> </span><span class="nx">NewState</span><span class="p">(</span><span class="s">"q"</span><span class="p">))</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">re</span><span class="w"> </span><span class="o">*</span><span class="nx">RetryableError</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">As</span><span class="p">(</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">re</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">Load</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">"err=%v n=%d"</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">Load</span><span class="p">())</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestDecodeBadArguments</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">r</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">DecodeOpenAIResponse</span><span class="p">([]</span><span class="kt">byte</span><span class="p">(</span><span class="s">`{"output":[{"type":"function_call","call_id":"c","name":"lookup_order","arguments":"{\"orderId\": "}]}`</span><span class="p">))</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">Decode</span><span class="p">[</span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">string</span><span class="p">](</span><span class="nx">r</span><span class="p">.</span><span class="nx">Message</span><span class="p">.</span><span class="nx">ToolCalls</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nx">Args</span><span class="p">);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="s">"bad arguments should fail in Decode"</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>坏 JSON 的处理：<code>arguments</code> 不是合法 JSON 时，把整个字符串用 <code>json.Marshal</code> 编码成一个 JSON 字符串（<code>"{\"orderId\": "</code>）放进 <code>Args</code>。这样 <code>Args</code> 本身是合法 JSON，后面拼请求体不会出错；工具里的 <code>Decode[T]</code> 把一个字符串解码成结构体时会失败，返回 <code>*ArgError</code>，循环把它作为参数错误交给模型。<code>TestDecodeBadArguments</code> 验证了这一点。</p>
+<p>还有两处值得注意：<code>reasoning</code> 这类 item 这里直接丢掉了，真实使用推理模型时要把原始 item 保存下来、下一轮原样传回，这正是第 5 节说的翻译层工作量；<code>io.LimitReader</code> 限制响应体大小，防止异常响应把内存撑爆。</p>
+<p>这段代码和测试在写课时的沙箱里跑通了（3 个测试，<code>-race -count=3</code>）。</p>
+<h3 id="练习-3">练习 3</h3>
+<p><code>idem.go</code>：</p>
+<div class="hl"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">noframework</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">"context"</span>
+
+<span class="kd">type</span><span class="w"> </span><span class="nx">callIDKey</span><span class="w"> </span><span class="kd">struct</span><span class="p">{}</span>
+
+<span class="c1">// CallID 取出当前工具调用的 ID。下游服务（支付、发邮件）拿它当幂等键。</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">CallID</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">)</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ctx</span><span class="p">.</span><span class="nx">Value</span><span class="p">(</span><span class="nx">callIDKey</span><span class="p">{}).(</span><span class="kt">string</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">id</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>loop.go</code> 的改动（<code>diff</code> 输出，<code>&gt;</code> 开头的是新增行）：</p>
+<div class="hl"><pre><span></span><code>66a67,70
+&gt; 
+&gt;   // Checkpoint 在每个调用结果写进 Done 之后、每一步结束之后调用，用来把 State 写进数据库。
+&gt;   // 返回错误会中止运行。
+&gt;   Checkpoint func(*State) error
+134a139,141
+&gt;           if err := a.checkpoint(st); err != nil {
+&gt;               return result("", ""), err
+&gt;           }
+154a162,168
+&gt; func (a *Agent) checkpoint(st *State) error {
+&gt;   if a.Checkpoint == nil {
+&gt;       return nil
+&gt;   }
+&gt;   return a.Checkpoint(st)
+&gt; }
+&gt; 
+250a265,267
+&gt;   if err := a.checkpoint(st); err != nil {
+&gt;       return false, err
+&gt;   }
+261a279,281
+&gt;   if err := a.checkpoint(st); err != nil {
+&gt;       return false, err
+&gt;   }
+288a309
+&gt;   ctx = context.WithValue(ctx, callIDKey{}, c.ID)
+</code></pre></div>
+
+<p><code>idem_test.go</code>：</p>
+<div class="hl"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">noframework</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s">"context"</span>
+<span class="w">    </span><span class="s">"encoding/json"</span>
+<span class="w">    </span><span class="s">"errors"</span>
+<span class="w">    </span><span class="s">"sync"</span>
+<span class="w">    </span><span class="s">"testing"</span>
+<span class="p">)</span>
+
+<span class="c1">// payments 是下游支付服务：按幂等键去重，同一个键只扣一次款。</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">payments</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">mu</span><span class="w">   </span><span class="nx">sync</span><span class="p">.</span><span class="nx">Mutex</span>
+<span class="w">    </span><span class="nx">seen</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span>
+<span class="w">    </span><span class="nx">n</span><span class="w">    </span><span class="kt">int</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="o">*</span><span class="nx">payments</span><span class="p">)</span><span class="w"> </span><span class="nx">charge</span><span class="p">(</span><span class="nx">key</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">p</span><span class="p">.</span><span class="nx">mu</span><span class="p">.</span><span class="nx">Lock</span><span class="p">()</span>
+<span class="w">    </span><span class="k">defer</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">mu</span><span class="p">.</span><span class="nx">Unlock</span><span class="p">()</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">seen</span><span class="p">[</span><span class="nx">key</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">p</span><span class="p">.</span><span class="nx">seen</span><span class="p">[</span><span class="nx">key</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">    </span><span class="nx">p</span><span class="p">.</span><span class="nx">n</span><span class="o">++</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestIdempotencyKeyCoversCrashBeforeCheckpoint</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">pay</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">payments</span><span class="p">{</span><span class="nx">seen</span><span class="p">:</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">{}}</span>
+<span class="w">    </span><span class="nx">tools</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="nx">Tool</span><span class="p">{{</span>
+<span class="w">        </span><span class="nx">Spec</span><span class="p">:</span><span class="w"> </span><span class="nx">ToolSpec</span><span class="p">{</span><span class="nx">Name</span><span class="p">:</span><span class="w"> </span><span class="s">"charge"</span><span class="p">},</span>
+<span class="w">        </span><span class="nx">Run</span><span class="p">:</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="nx">json</span><span class="p">.</span><span class="nx">RawMessage</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">pay</span><span class="p">.</span><span class="nx">charge</span><span class="p">(</span><span class="nx">CallID</span><span class="p">(</span><span class="nx">ctx</span><span class="p">))</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="s">"ok"</span><span class="p">,</span><span class="w"> </span><span class="kc">nil</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">    </span><span class="p">}}</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">db</span><span class="w"> </span><span class="p">[]</span><span class="kt">byte</span><span class="w"> </span><span class="c1">// “数据库”里最后一次保存的状态</span>
+<span class="w">    </span><span class="nx">save</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">st</span><span class="w"> </span><span class="o">*</span><span class="nx">State</span><span class="p">)</span><span class="w"> </span><span class="kt">error</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">b</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">st</span><span class="p">.</span><span class="nx">Marshal</span><span class="p">();</span><span class="w"> </span><span class="nx">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">b</span><span class="p">;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nx">st</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewState</span><span class="p">(</span><span class="s">"扣款"</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">save</span><span class="p">(</span><span class="nx">st</span><span class="p">)</span>
+<span class="w">    </span><span class="c1">// 第一次：工具执行了，但写 Done 的那次 checkpoint 失败（进程在写库前挂了）</span>
+<span class="w">    </span><span class="nx">crash</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="s">"crash"</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">a</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">Agent</span><span class="p">{</span><span class="nx">Model</span><span class="p">:</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">scripted</span><span class="p">{</span><span class="nx">turns</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="nx">turn</span><span class="p">{</span><span class="nx">call</span><span class="p">(</span><span class="s">"c1"</span><span class="p">,</span><span class="w"> </span><span class="s">"charge"</span><span class="p">,</span><span class="w"> </span><span class="s">`{}`</span><span class="p">)}},</span><span class="w"> </span><span class="nx">Tools</span><span class="p">:</span><span class="w"> </span><span class="nx">tools</span><span class="p">,</span><span class="w"> </span><span class="nx">MaxSteps</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
+<span class="w">        </span><span class="nx">Checkpoint</span><span class="p">:</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="o">*</span><span class="nx">State</span><span class="p">)</span><span class="w"> </span><span class="kt">error</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">crash</span><span class="w"> </span><span class="p">}}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">Run</span><span class="p">(</span><span class="nx">context</span><span class="p">.</span><span class="nx">Background</span><span class="p">(),</span><span class="w"> </span><span class="nx">st</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="nx">errors</span><span class="p">.</span><span class="nx">Is</span><span class="p">(</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">crash</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// 进程挂了：数据库里有模型给出的调用，但没有 c1 的结果</span>
+<span class="w">    </span><span class="nx">st</span><span class="p">.</span><span class="nx">Done</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">nil</span>
+<span class="w">    </span><span class="nx">save</span><span class="p">(</span><span class="nx">st</span><span class="p">)</span>
+
+<span class="w">    </span><span class="nx">restored</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">UnmarshalState</span><span class="p">(</span><span class="nx">db</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">b</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">Agent</span><span class="p">{</span><span class="nx">Model</span><span class="p">:</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">scripted</span><span class="p">{</span><span class="nx">turns</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="nx">turn</span><span class="p">{</span><span class="nx">say</span><span class="p">(</span><span class="s">"扣好了"</span><span class="p">)}},</span><span class="w"> </span><span class="nx">Tools</span><span class="p">:</span><span class="w"> </span><span class="nx">tools</span><span class="p">,</span><span class="w"> </span><span class="nx">MaxSteps</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nx">Checkpoint</span><span class="p">:</span><span class="w"> </span><span class="nx">save</span><span class="p">}</span>
+<span class="w">    </span><span class="nx">r</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">b</span><span class="p">.</span><span class="nx">Run</span><span class="p">(</span><span class="nx">context</span><span class="p">.</span><span class="nx">Background</span><span class="p">(),</span><span class="w"> </span><span class="nx">restored</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">r</span><span class="p">.</span><span class="nx">Text</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="s">"扣好了"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">r</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">pay</span><span class="p">.</span><span class="nx">n</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">"charged %d times"</span><span class="p">,</span><span class="w"> </span><span class="nx">pay</span><span class="p">.</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="c1">// 工具执行了两次，但幂等键让下游只扣一次</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestCheckpointCalledAfterEachStep</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">saved</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
+<span class="w">    </span><span class="nx">s</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">newShop</span><span class="p">()</span>
+<span class="w">    </span><span class="nx">a</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">newAgent</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">scripted</span><span class="p">{</span><span class="nx">turns</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="nx">turn</span><span class="p">{</span><span class="nx">call</span><span class="p">(</span><span class="s">"c1"</span><span class="p">,</span><span class="w"> </span><span class="s">"lookup_order"</span><span class="p">,</span><span class="w"> </span><span class="s">`{"orderId":"A1"}`</span><span class="p">),</span><span class="w"> </span><span class="nx">say</span><span class="p">(</span><span class="s">"ok"</span><span class="p">)}},</span><span class="w"> </span><span class="nx">s</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">a</span><span class="p">.</span><span class="nx">Checkpoint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">st</span><span class="w"> </span><span class="o">*</span><span class="nx">State</span><span class="p">)</span><span class="w"> </span><span class="kt">error</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">saved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">saved</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">st</span><span class="p">.</span><span class="nx">Messages</span><span class="p">));</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">Run</span><span class="p">(</span><span class="nx">context</span><span class="p">.</span><span class="nx">Background</span><span class="p">(),</span><span class="w"> </span><span class="nx">NewState</span><span class="p">(</span><span class="s">"q"</span><span class="p">));</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">equal</span><span class="p">(</span><span class="nx">t</span><span class="p">,</span><span class="w"> </span><span class="nx">saved</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">})</span><span class="w"> </span><span class="c1">// Done 写入后、tool 消息追加后、最终回答后</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>要点：</p>
+<ul>
+<li>三个 checkpoint 位置对应三种“值得落盘”的时刻：副作用发生后（<code>Done</code> 更新）、一步完成后、运行结束后。第二个测试断言调用了 3 次，每次对话里分别有 2、3、4 条消息。</li>
+<li>第一个测试里工具执行了两次（第一次 checkpoint 失败，恢复后又执行一次），但支付服务按调用 ID 去重，只扣一次款。这说明 <code>Done</code> 和幂等键是互补的：<code>Done</code> 减少重复发起，幂等键保证重复发起也不会重复生效。</li>
+<li>调用 ID 由模型生成，同一个对话里唯一，但不同对话之间可能重复（有的模型给的是 <code>call_1</code> 这种短 ID）。生产里幂等键最好再加上对话 ID 或运行 ID。</li>
+</ul>
+<p>这段代码和测试在写课时的沙箱里跑通了（2 个测试）。</p>
+<h2 id="完成标准">完成标准</h2>
+<ul>
+<li><code>make test</code> 通过，15 个测试全部通过，<code>-race</code> 无报告。</li>
+<li>能说出第 1 节表里至少五个框架的上限参数、默认值、数法和结束方式。</li>
+<li>能区分框架替你做的两类工作，并说出哪一类自己写最容易低估。</li>
+<li>能说清楚手写循环里哪些错误交给模型、哪些中止运行，以及为什么。</li>
+<li>能解释参数指纹、<code>Done</code>、幂等键各自防什么，以及它们为什么缺一不可。</li>
+<li>练习 2 完成：不用 SDK 直接调 Responses API，可重试和不可重试的错误分开处理。</li>
+<li>面对一个具体项目，能按第 6 节的问题说出用不用框架、用哪一层，并给出理由。</li>
+</ul>
+    <nav class="pager"><a class="prev" href="04-05-ts-ecosystem.html"><span>← 上一课 4.5</span>TS 生态：Vercel AI SDK、Mastra 与 OpenAI Agents SDK (JS)</a></nav>
+    <p class="foot">© 2026 duang777 · 课件源文件：<a href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/notes/04-frameworks/06-no-framework.md">notes/04-frameworks/06-no-framework.md</a></p>
+  </article>
+</div>
+<script>
+document.getElementById("theme-toggle").addEventListener("click",function(){var r=document.documentElement,n=r.getAttribute("data-theme")==="light"?"dark":"light";r.setAttribute("data-theme",n);try{localStorage.setItem("x-theme",n)}catch(e){}});
+document.querySelectorAll('article pre').forEach(function(pre){
+  var b=document.createElement('button');b.className='code__copy';b.textContent='复制';
+  b.onclick=function(){navigator.clipboard.writeText(pre.innerText).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制'},1200)})};
+  pre.parentNode.insertBefore(b,pre);
+});
+var links=[].slice.call(document.querySelectorAll('.toc a')),map={};
+links.forEach(function(a){map[decodeURIComponent(a.getAttribute('href').slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&map[e.target.id]){links.forEach(function(l){l.classList.remove('on')});map[e.target.id].classList.add('on')}})},{rootMargin:'-80px 0px -70% 0px'});
+document.querySelectorAll('article h1[id],article h2[id]').forEach(function(h){io.observe(h)});
+</script>
+</body>
+</html>
