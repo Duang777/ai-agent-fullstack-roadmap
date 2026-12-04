@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>5.1 Embedding 与向量库：pgvector、Qdrant、Milvus · AI Agent 全栈</title>
+<meta name="description" content="5.1 Embedding 与向量库：pgvector、Qdrant、Milvus。duang777 的 AI Agent 全栈公开学习课件。" />
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("x-theme")==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
+<style>
+:root{
+  --bg:#0a0a0a;--surface:#111;--text:#ededed;--text-2:#a1a1a1;--text-3:rgb(255 255 255/.4);
+  --line:rgb(255 255 255/.1);--line-2:rgb(255 255 255/.06);
+  --body:#d4d4d4;--code-bg:#1a1a1a;--pre-bg:#0f0f0f;--nav-bg:rgb(10 10 10/.8);--sb:#2a2a2a;--sb-h:#3a3a3a;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+:root[data-theme="light"]{--bg:#fff;--surface:#fafafa;--text:#0a0a0a;--text-2:#555;--text-3:rgb(0 0 0/.42);--line:rgb(0 0 0/.1);--line-2:rgb(0 0 0/.06);--body:#333;--code-bg:#f2f2f2;--pre-bg:#fafafa;--nav-bg:rgb(255 255 255/.85);--sb:#d4d4d4;--sb-h:#bdbdbd}
+:root[data-theme="light"]{color-scheme:light}
+.toc{scrollbar-width:none}.toc::-webkit-scrollbar{display:none}
+html{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--sb);border-radius:8px}::-webkit-scrollbar-thumb:hover{background:var(--sb-h)}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.nav{position:sticky;top:0;z-index:10;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:var(--nav-bg);backdrop-filter:blur(12px)}
+.nav__brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:14px;font-weight:500}
+.nav__dot{width:10px;height:10px;border-radius:3px;background:var(--text)}
+.nav__links{display:flex;gap:20px;font-size:14px;color:var(--text-2)}
+.nav__links a{text-decoration:none}.nav__links a:hover{color:var(--text)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px}
+.toc{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding:40px 0 40px;font-size:13px;line-height:1.6}
+.toc__label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--text-3);text-transform:uppercase;margin-bottom:12px}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc a{display:block;padding:4px 0 4px 12px;border-left:1px solid var(--line);color:var(--text-2);text-decoration:none}
+.toc a:hover,.toc a.on{color:var(--text);border-left-color:var(--text)}
+.toc ul ul a{padding-left:24px;font-size:12.5px;color:var(--text-3)}
+.toc ul ul a:hover,.toc ul ul a.on{color:var(--text)}
+article{min-width:0;max-width:760px;padding:48px 0 96px}
+.meta{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--text-3);margin-bottom:16px}
+article h1.title{font-size:40px;line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 24px}
+article h1{font-size:28px;line-height:1.3;letter-spacing:-.01em;font-weight:600;margin:72px 0 20px;padding-top:32px;border-top:1px solid var(--line)}
+article h2{font-size:22px;line-height:1.4;font-weight:600;margin:48px 0 16px}
+article h3{font-size:18px;font-weight:600;margin:36px 0 12px}
+article h4{font-size:16px;font-weight:600;margin:28px 0 8px}
+article p{margin:0 0 18px;color:var(--body)}
+article strong{color:var(--text);font-weight:600}
+article ul,article ol{padding-left:22px;margin:0 0 18px;color:var(--body)}
+article li{margin:4px 0}
+article a{text-decoration:underline;text-decoration-color:var(--text-3);text-underline-offset:3px}
+article a:hover{text-decoration-color:var(--text)}
+article hr{border:0;border-top:1px solid var(--line);margin:48px 0}
+article blockquote{margin:0 0 20px;padding:12px 18px;border-left:2px solid var(--text-2);background:var(--surface);border-radius:0 8px 8px 0;color:var(--text-2)}
+article blockquote p{margin:6px 0;color:var(--text-2)}
+article code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--line-2);border-radius:5px;padding:1px 6px}
+article pre{position:relative;margin:0 0 22px;padding:16px 18px;background:var(--pre-bg);border:1px solid var(--line);border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.65}
+article pre code{background:none;border:0;padding:0;font-size:inherit}
+.code{position:relative}
+.code__lang{position:absolute;top:8px;right:46px;font-family:var(--mono);font-size:11px;color:var(--text-3);z-index:1}
+.code__copy{position:absolute;top:6px;right:8px;z-index:1;font:11px var(--mono);color:var(--text-2);background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:2px 7px;cursor:pointer}
+.code__copy:hover{color:var(--text)}
+.tbl{overflow-x:auto;margin:0 0 22px;border:1px solid var(--line);border-radius:10px}
+article table{border-collapse:collapse;width:100%;font-size:14px}
+article th,article td{padding:10px 14px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top}
+article th{font-weight:600;background:var(--surface);color:var(--text)}
+article tr:last-child td{border-bottom:0}
+article details{margin:0 0 18px;border:1px solid var(--line);border-radius:10px;padding:10px 16px;background:var(--surface)}
+article summary{cursor:pointer;font-weight:500}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:72px;padding-top:32px;border-top:1px solid var(--line)}
+.pager a{display:block;padding:16px 18px;border:1px solid var(--line);border-radius:10px;text-decoration:none}
+.pager a:hover{border-color:var(--text-2)}
+.pager span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--text-3)}
+.pager .next{text-align:right;grid-column:2}
+.foot{margin-top:40px;font-size:13px;color:var(--text-3)}
+/* 代码高亮：黑白灰为主 */
+.hl .c,.hl .c1,.hl .cm,.hl .ch,.hl .cs,.hl .cp,.hl .cpf{color:#6b6b6b;font-style:italic}
+.hl .k,.hl .kd,.hl .kn,.hl .kr,.hl .kt,.hl .kc,.hl .kp,.hl .ow{color:#ffffff;font-weight:600}
+.hl .s,.hl .s1,.hl .s2,.hl .sb,.hl .sc,.hl .sd,.hl .se,.hl .sh,.hl .si,.hl .sx,.hl .sr,.hl .ss,.hl .dl,.hl .sa{color:#86efac}
+.hl .m,.hl .mi,.hl .mf,.hl .mh,.hl .mo,.hl .il{color:#fcd34d}
+.hl .nf,.hl .fm,.hl .nc,.hl .nn{color:#e5e5e5;font-weight:500}
+.hl .nb,.hl .bp,.hl .nd,.hl .na,.hl .nt{color:#bdbdbd}
+.hl .o,.hl .p{color:#9a9a9a}
+.hl .gd{color:#fca5a5}.hl .gi{color:#86efac}
+.hl{color:#d4d4d4}
+:root[data-theme="light"] .hl{color:#262626}
+:root[data-theme="light"] .hl .c,:root[data-theme="light"] .hl .c1,:root[data-theme="light"] .hl .cm,:root[data-theme="light"] .hl .ch,:root[data-theme="light"] .hl .cs,:root[data-theme="light"] .hl .cp,:root[data-theme="light"] .hl .cpf{color:#8a8a8a}
+:root[data-theme="light"] .hl .k,:root[data-theme="light"] .hl .kd,:root[data-theme="light"] .hl .kn,:root[data-theme="light"] .hl .kr,:root[data-theme="light"] .hl .kt,:root[data-theme="light"] .hl .kc,:root[data-theme="light"] .hl .kp,:root[data-theme="light"] .hl .ow{color:#000}
+:root[data-theme="light"] .hl .s,:root[data-theme="light"] .hl .s1,:root[data-theme="light"] .hl .s2,:root[data-theme="light"] .hl .sb,:root[data-theme="light"] .hl .sc,:root[data-theme="light"] .hl .sd,:root[data-theme="light"] .hl .se,:root[data-theme="light"] .hl .sh,:root[data-theme="light"] .hl .si,:root[data-theme="light"] .hl .sx,:root[data-theme="light"] .hl .sr,:root[data-theme="light"] .hl .ss,:root[data-theme="light"] .hl .dl,:root[data-theme="light"] .hl .sa{color:#15803d}
+:root[data-theme="light"] .hl .m,:root[data-theme="light"] .hl .mi,:root[data-theme="light"] .hl .mf,:root[data-theme="light"] .hl .mh,:root[data-theme="light"] .hl .mo,:root[data-theme="light"] .hl .il{color:#b45309}
+:root[data-theme="light"] .hl .nf,:root[data-theme="light"] .hl .fm,:root[data-theme="light"] .hl .nc,:root[data-theme="light"] .hl .nn{color:#171717}
+:root[data-theme="light"] .hl .nb,:root[data-theme="light"] .hl .bp,:root[data-theme="light"] .hl .nd,:root[data-theme="light"] .hl .na,:root[data-theme="light"] .hl .nt{color:#525252}
+:root[data-theme="light"] .hl .o,:root[data-theme="light"] .hl .p{color:#6b6b6b}
+:root[data-theme="light"] .hl .gd{color:#b91c1c}:root[data-theme="light"] .hl .gi{color:#15803d}
+.nav__right{display:flex;align-items:center;gap:20px}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.theme-toggle:hover{border-color:var(--text-2)}
+.theme-toggle svg{width:15px;height:15px}
+.theme-toggle .i-moon,:root[data-theme="light"] .theme-toggle .i-sun{display:none}
+:root[data-theme="light"] .theme-toggle .i-moon{display:block}
+@media (max-width:960px){.wrap{grid-template-columns:1fr;gap:0}.toc{display:none}article h1.title{font-size:30px}.nav__links a.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="nav__brand" href="../index.html"><span class="nav__dot"></span>AI Agent 全栈</a>
+  <div class="nav__right">
+  <nav class="nav__links">
+    <a href="../index.html#progress">课件</a>
+    <a class="hide-sm" href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/ROADMAP.md">路线图</a>
+    <a href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/notes/05-memory/01-embedding-vector-db.md">在 GitHub 上查看</a>
+  </nav>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换浅色 / 深色" title="切换浅色 / 深色"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+  </div>
+</header>
+<div class="wrap">
+  <aside class="toc"><div class="toc__label">本课目录</div><ul>
+<li><a href="#读前说明">读前说明</a></li>
+<li><a href="#1-embedding-是什么">1. Embedding 是什么</a></li>
+<li><a href="#2-三种距离">2. 三种距离</a></li>
+<li><a href="#3-精确检索">3. 精确检索</a></li>
+<li><a href="#4-hnsw">4. HNSW</a></li>
+<li><a href="#5-过滤近似检索最常见的坑">5. 过滤：近似检索最常见的坑</a></li>
+<li><a href="#6-什么写法用不上索引">6. 什么写法用不上索引</a></li>
+<li><a href="#7-存储与量化">7. 存储与量化</a></li>
+<li><a href="#8-选哪个">8. 选哪个</a></li>
+<li><a href="#9-练习代码导读">9. 练习代码导读</a></li>
+<li><a href="#10-常见的坑">10. 常见的坑</a></li>
+<li><a href="#11-练习">11. 练习</a></li>
+<li><a href="#12-自测题">12. 自测题</a></li>
+<li><a href="#13-自测题答案">13. 自测题答案</a></li>
+<li><a href="#14-参考答案">14. 参考答案</a></li>
+<li><a href="#完成标准">完成标准</a></li>
+</ul>
+</aside>
+  <article>
+    <div class="meta">模块 05 · 记忆与检索 · 第 5.1 课</div>
+    <h1 class="title">5.1 Embedding 与向量库：pgvector、Qdrant、Milvus</h1>
+    <blockquote>
+<p>第 5 部分 · 第 1 课 ｜ 预计 4–5 小时 ｜ 前置：0.6 数据库与缓存、1.1 Transformer 与 Tokenizer、4.6 框架取舍</p>
+<p>配套练习：<code>projects/30-embedding/</code>（16 个测试，其中 6 个需要装了 pgvector 的 Postgres）。前半部分是纯 Go：三种距离和它们什么时候排序一致、Matryoshka 截断后为什么要重新归一化、精确 top-k、一个按论文写的 HNSW（多层图、<code>M</code>、<code>ef_construction</code>、<code>ef_search</code>）、过滤条件让近似检索“少返回结果”的问题和 iterative scan、int8 与二值量化加精排。后半部分在真实的 Postgres 17 + pgvector 里重复同样的现象：三个距离运算符、<code>vector</code> 和 <code>halfvec</code> 的存储大小、什么写法用不上索引、<code>hnsw.ef_search</code> 与召回率、过滤查询只返回 4 条、<code>binary_quantize</code> 表达式索引加精排、零向量不进余弦索引。</p>
+</blockquote>
+<h2 id="读前说明">读前说明</h2>
+<p>模块 05 讲 Agent 的记忆与检索。这一课是地基：文本怎么变成向量，向量怎么存、怎么找最近的几个，以及“找得快”要付出什么代价。</p>
+<p>这一课的依据（2026-12-04 查阅）：</p>
+<ul>
+<li>OpenAI embeddings 指南：<code>text-embedding-3-small</code> 默认 1536 维，<code>text-embedding-3-large</code> 默认 3072 维，可以用 <code>dimensions</code> 参数缩短；最大输入 8192 token；向量已归一化为长度 1，因此余弦相似度可以只算点积，余弦和欧氏距离的排序完全相同；推荐用余弦相似度。</li>
+<li>Gemini API embeddings 文档：最新模型 <code>gemini-embedding-2</code>（2026 年 4 月更新），文本、图片、视频、音频、PDF 映射到同一个空间；默认 3072 维，支持 128–3072，推荐 768、1536、3072；Matryoshka（MRL）训练；<code>gemini-embedding-2</code> 对截短后的向量自动重新归一化，<code>gemini-embedding-001</code> 需要手动归一化；<code>gemini-embedding-2</code> 不支持 <code>task_type</code> 参数，要把任务写进文本前缀（如 <code>task: search result | query: ...</code>）；两个模型的向量空间不兼容，升级必须重新生成全部向量。</li>
+<li>pgvector README（最新版 0.8.7）。练习在沙箱里用的是 Debian 13 的 <code>postgresql-17-pgvector</code> 包，版本 0.8.0；CI 用 <code>pgvector/pgvector:pg17</code> 镜像。下面写到的 pgvector 实测数字都来自 0.8.0。</li>
+<li>Qdrant 文档（Indexing 页，GitHub 最新发布 v1.20.3，2026-12-01）。</li>
+<li>Milvus 文档（v3.0.x，GitHub 最新发布 v3.0.7，2026-11-30）。</li>
+<li>HNSW 论文：Malkov &amp; Yashunin, arXiv:1603.09320。</li>
+</ul>
+<p>先想几个问题：</p>
+<ul>
+<li>两个向量的“距离”有三种常用算法，什么时候它们给出完全一样的排序？</li>
+<li>把 3072 维的向量截成 768 维，还能直接拿来算点积吗？</li>
+<li>HNSW 为什么快？它的“快”是拿什么换的？</li>
+<li><code>WHERE category = 3 ORDER BY embedding &lt;=&gt; q LIMIT 10</code>，为什么可能只返回 4 条？</li>
+</ul>
+<h2 id="1-embedding-是什么">1. Embedding 是什么</h2>
+<p>Embedding 模型把一段输入（文本、图片……）映射成一个固定长度的浮点数组。训练目标让“意思相近”的输入落在空间里相近的位置。之后所有检索都只在这些数组上做：给一个查询向量，找离它最近的 k 个。</p>
+<p>使用上有几条硬规则：</p>
+<ul>
+<li><strong>查询和文档必须用同一个模型、同一个维数生成。</strong> 不同模型的空间不兼容，Gemini 文档对 <code>gemini-embedding-001</code> 和 <code>gemini-embedding-2</code> 明确这么说。换模型就要重新生成全部向量（练习 3）。</li>
+<li><strong>非对称检索要区分查询和文档。</strong> <code>gemini-embedding-001</code> 用 <code>task_type</code>（<code>RETRIEVAL_QUERY</code> / <code>RETRIEVAL_DOCUMENT</code>），<code>gemini-embedding-2</code> 用文本前缀（查询 <code>task: search result | query: {content}</code>，文档 <code>title: {title} | text: {content}</code>）。两边格式不一致，效果会变差。</li>
+<li><strong>有输入长度上限。</strong> OpenAI 两个模型和 <code>gemini-embedding-2</code> 都是 8192 token。Gemini 文档说超出的部分会被静默截断。长文档要先分块（5.2 课）。</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>OpenAI <code>text-embedding-3-small</code></th>
+<th>OpenAI <code>text-embedding-3-large</code></th>
+<th>Gemini <code>gemini-embedding-2</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>默认维数</td>
+<td>1536</td>
+<td>3072</td>
+<td>3072</td>
+</tr>
+<tr>
+<td>可缩短</td>
+<td><code>dimensions</code> 参数</td>
+<td><code>dimensions</code> 参数</td>
+<td><code>output_dimensionality</code>，128–3072</td>
+</tr>
+<tr>
+<td>已归一化</td>
+<td>是</td>
+<td>是</td>
+<td>默认维数是；截短后也会自动重新归一化</td>
+</tr>
+<tr>
+<td>最大输入</td>
+<td>8192 token</td>
+<td>8192 token</td>
+<td>8192 token（所有模态合计）</td>
+</tr>
+<tr>
+<td>模态</td>
+<td>文本</td>
+<td>文本</td>
+<td>文本、图片、视频、音频、PDF</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-三种距离">2. 三种距离</h2>
+<p>pgvector 的运算符和练习里的函数一一对应（<code>TestDistanceValuesMatchPgvectorDocs</code>、<code>TestPGOperatorsAndStorage</code> 用同一组数据对照）：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>运算符</th>
+<th>含义</th>
+<th><code>[1,2,3]</code> 和 <code>[3,1,2]</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;-&gt;</code></td>
+<td>欧氏距离 L2</td>
+<td>√6 ≈ 2.449</td>
+</tr>
+<tr>
+<td><code>&lt;#&gt;</code></td>
+<td><strong>负</strong>内积</td>
+<td>-11</td>
+</tr>
+<tr>
+<td><code>&lt;=&gt;</code></td>
+<td>余弦距离 = 1 − 余弦相似度</td>
+<td>3/14 ≈ 0.214</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>&lt;#&gt;</code> 返回负值，是因为 Postgres 的索引扫描只支持升序，三种距离统一成“越小越相似”。要拿到内积本身得乘以 -1；要拿余弦相似度用 <code>1 - (a &lt;=&gt; b)</code>。</p>
+<p><strong>什么时候三种距离排序一致？</strong> 向量都归一化到长度 1 时。这时 ‖a−b‖² = 2 − 2·cos(a,b)，点积就等于余弦相似度，三者是单调关系（<code>TestNormalizedVectorsRankTheSameUnderAllThreeMetrics</code>）。OpenAI 指南说的“余弦和欧氏距离排序相同”就是这个原因；pgvector README 也建议：向量已归一化时用内积，最快。</p>
+<p><strong>没有归一化时内积会偏向长向量。</strong> <code>TestUnnormalizedInnerProductFavoursLongVectors</code>：查询 <code>[1,0]</code>，候选 <code>[0.9,0.1]</code> 方向几乎一样，<code>[3,3]</code> 方向差 45° 但更长。余弦选前者，内积选后者。</p>
+<h3 id="21-matryoshka-截断要重新归一化">2.1 Matryoshka 截断要重新归一化</h3>
+<p>OpenAI 的 v3 模型和 Gemini 的两个模型都用 Matryoshka 表示学习（MRL）训练：向量的前若干维本身就是一个可用的低维表示。所以可以只存前 768 维，省存储、省计算。</p>
+<p>坑在于：<strong>截断后长度不再是 1。</strong> <code>TestTruncationBreaksUnitLengthUntilRenormalized</code>：64 维单位向量截到 16 维，长度明显小于 1；不重新归一化就用内积排序，50 个查询的前 10 名和余弦排序全部不一样（这是练习的合成数据，真实数据差多少要自己测）。</p>
+<ul>
+<li>调 API 时传 <code>dimensions</code> / <code>output_dimensionality</code>：OpenAI 指南给的手动截断示例里自己做了归一化；Gemini 文档说 <code>gemini-embedding-2</code> 会自动重新归一化，<code>gemini-embedding-001</code> 要手动做。</li>
+<li>自己截断已存的向量：一定要重新归一化，或者改用余弦距离（余弦本身会除以长度）。</li>
+</ul>
+<h2 id="3-精确检索">3. 精确检索</h2>
+<p>最简单的做法：和每个向量算一次距离，用大小为 k 的堆留下最近的 k 个（<code>ExactTopK</code>）。复杂度 O(N·d)，召回率永远是 1。</p>
+<p>pgvector 不建索引时就是这么做的，README 原话：默认执行精确最近邻检索，召回率完美。几万条以内、或者加了过滤条件只剩很少行时，精确检索往往够用，也是对照“近似检索丢了多少”的标准答案。练习里 Go 的暴力扫描和 pgvector 关掉索引扫描（<code>SET LOCAL enable_indexscan = off</code>）的结果完全一致（<code>TestPGRecallVsEfSearch</code> 最后一段）。</p>
+<p><strong>召回率 Recall@k</strong> = 近似结果的前 k 个里，有多少个也在精确结果的前 k 个里。pgvector README 建议的监控方法就是：定期拿近似检索和精确检索的结果比一比。</p>
+<h2 id="4-hnsw">4. HNSW</h2>
+<p>近似最近邻（ANN）索引用一点召回率换速度。pgvector 支持 HNSW 和 IVFFlat，Qdrant 的稠密向量只用 HNSW，Milvus 有 FLAT、IVF_FLAT、IVF_SQ8、IVF_PQ、HNSW、DISKANN 和 GPU 版本等多种。HNSW 是最常用的一个。</p>
+<h3 id="41-结构">4.1 结构</h3>
+<p>HNSW（分层可导航小世界图）是一个多层图：</p>
+<ul>
+<li>每个点插入时随机抽一个层号，抽中第 l 层的概率随 l 指数下降（练习里 <code>level = floor(-ln(U) / ln(M))</code>）。第 0 层有全部点，越往上点越少。<code>TestHNSWLayersShrinkGeometrically</code>：5000 个点，M=16，第 1 层 284 个，第 2 层 16 个，大约每层是下一层的 1/16。</li>
+<li>每层里每个点连着若干个邻居，上限是 <code>M</code>（第 0 层是 2M）。</li>
+<li>搜索从最高层的入口点开始，在每层贪心地走向离查询更近的邻居，走不动了就下一层；到第 0 层，做一次宽度为 <code>ef</code> 的最佳优先搜索，返回最近的 k 个。</li>
+</ul>
+<p>上层稀疏，一步能跨很远；下层稠密，负责精确定位。这和跳表的思路一样。</p>
+<h3 id="42-三个参数">4.2 三个参数</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>作用</th>
+<th>pgvector 默认</th>
+<th>Qdrant 默认</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m</code></td>
+<td>每层每个点最多连几个邻居</td>
+<td>16</td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>ef_construction</code> / <code>ef_construct</code></td>
+<td>建索引时的候选列表宽度</td>
+<td>64</td>
+<td>100</td>
+</tr>
+<tr>
+<td><code>ef_search</code> / <code>ef</code></td>
+<td>查询时的候选列表宽度</td>
+<td>40（<code>hnsw.ef_search</code>）</td>
+<td>等于 <code>ef_construct</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>m</code> 和 <code>ef_construction</code> 越大，图质量越好、召回越高，但建索引更慢、更占内存；pgvector README 建议没看到召回率问题就用默认值。<code>ef_search</code> 是查询时唯一能调的旋钮。</p>
+<h3 id="43-实测ef_search-换召回率">4.3 实测：ef_search 换召回率</h3>
+<p>同一份数据（5000 个 64 维、50 个簇的单位向量，100 个查询，k=10）：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>ef_search=10</th>
+<th>40</th>
+<th>100</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>练习的 Go HNSW 召回率</td>
+<td>0.860</td>
+<td>0.968</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>平均算距离次数（暴力扫描 5000 次）</td>
+<td>156</td>
+<td>210</td>
+<td>398</td>
+</tr>
+<tr>
+<td>pgvector 0.8.0 召回率</td>
+<td>0.988</td>
+<td>0.999</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table></div>
+<p>两件事：</p>
+<ul>
+<li>ef 越大召回越高，代价是算更多次距离。ef=100 时召回已经是 1，只算了暴力扫描 8% 的距离。</li>
+<li>同样的 m 和 ef，pgvector 在 ef=10 时的召回率明显更高。区别在“选哪些邻居”：练习只留最近的 M 个，pgvector 的 <code>SelectNeighbors</code>（源码 <code>src/hnswutils.c</code>，注释写着 Algorithm 4 from paper）用的是论文里的启发式选择，让邻居分散在不同方向。练习 2 让你实现它。</li>
+</ul>
+<p>这些数字只对这份合成数据成立。真实 embedding 的维数更高、分布不同，召回率和成本要在自己的数据上测。</p>
+<h3 id="44-hnsw-的代价">4.4 HNSW 的代价</h3>
+<p>pgvector README 列了几条：</p>
+<ul>
+<li>建索引比 IVFFlat 慢、更占内存；图放进 <code>maintenance_work_mem</code> 时建得快得多，放不下会打印 NOTICE。</li>
+<li>先导入数据再建索引更快；生产环境用 <code>CREATE INDEX CONCURRENTLY</code> 避免阻塞写入。</li>
+<li><strong>加了近似索引之后，同一个查询的结果可能和以前不一样。</strong> 这是 ANN 的本质，不是 bug。</li>
+<li><code>NULL</code> 向量不进索引；用余弦距离时，零向量也不进索引（<code>TestPGZeroVectorIsNotInCosineIndex</code>：同一个查询，走索引查不到零向量那一行，关掉索引扫描就能查到）。零向量没有方向，余弦距离没有定义。</li>
+</ul>
+<p>IVFFlat 是另一个选择：先用 k-means 把向量分成 <code>lists</code> 个桶，查询时只搜最近的 <code>probes</code> 个桶。建得快、内存小，但速度和召回的平衡不如 HNSW，而且必须在有数据之后建（README 建议 <code>lists</code> 起步取 行数/1000，百万行以上取 √行数；<code>probes</code> 起步取 √lists，默认是 1）。</p>
+<h2 id="5-过滤近似检索最常见的坑">5. 过滤：近似检索最常见的坑</h2>
+<p>Agent 的检索几乎都带条件：只查这个用户的、这个知识库的、这段时间的。</p>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">category</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="err">$</span><span class="mi">1</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</code></pre></div>
+
+<p>pgvector README 原文：用近似索引时，过滤是在<strong>扫描索引之后</strong>才做的。条件命中 10% 的行、<code>hnsw.ef_search</code> 是默认的 40 时，平均只有 4 行能通过。</p>
+<p>实测（<code>TestPGFilteredSearchAndIterativeScan</code>，<code>category = 3</code> 正好是 10% 的行）：100 个查询<strong>全部</strong>不足 10 条，平均 4.26 条。查询计划是 <code>Index Scan using items_hnsw</code> 加 <code>Filter: (category = 3)</code>，看上去完全正常。练习的 Go 版 <code>SearchPostFilter</code> 得到 4.33 条，是同一个现象。</p>
+<p>这比召回率低更危险：调用方拿到 4 条结果，不会知道本来该有 10 条。</p>
+<p>解决办法（都来自 pgvector README）：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>办法</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>iterative scan</strong>（0.8.0 起）：<code>SET hnsw.iterative_scan = strict_order</code> 或 <code>relaxed_order</code>，结果不够时自动继续扫索引，直到够了或到 <code>hnsw.max_scan_tuples</code>（默认 20,000）</td>
+<td>通用。实测开了之后每个查询都返回 10 条，召回率 0.961</td>
+</tr>
+<tr>
+<td>给过滤列建普通索引（B-tree），让规划器先过滤再精确排序</td>
+<td>条件很严格、命中行很少时</td>
+</tr>
+<tr>
+<td>部分索引：<code>CREATE INDEX ... USING hnsw (...) WHERE (category_id = 123)</code></td>
+<td>过滤值只有几个时</td>
+</tr>
+<tr>
+<td>按过滤列分区：<code>PARTITION BY LIST(category_id)</code></td>
+<td>过滤值很多时，也用于多租户隔离</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>strict_order</code> 保证结果严格按距离排序；<code>relaxed_order</code> 允许略微乱序，召回率更好，需要严格顺序时外面再套一层物化 CTE 排一次序。练习的 <code>SearchIterative</code> 用“结果不够就把 ef 加倍”模拟这个过程，召回率 0.929，也每次都返回 10 条（<code>TestPostFilteringLosesResultsIterativeScanFixesIt</code>）。</p>
+<p><strong>多租户</strong>：pgvector README 指出，多个租户共用一个近似索引时，一个租户的向量会影响另一个租户的召回率和速度；要隔离就用列表分区或分表。Qdrant 有专门的租户索引（<code>is_tenant</code>）；它的文档还说，过滤用的 payload 索引要在<strong>导入数据之前</strong>建好，因为它的“可过滤 HNSW”会根据 payload 索引在图里加额外的边，之后再建就要重建 HNSW。几个严格条件组合起来时，Qdrant 还提供 ACORN 搜索算法（搜索时也看邻居的邻居）。</p>
+<h2 id="6-什么写法用不上索引">6. 什么写法用不上索引</h2>
+<p><code>TestPGIndexOnlyForBareDistanceOperator</code>：</p>
+<div class="hl"><pre><span></span><code><span class="c1">-- 走索引：Index Scan using items_hnsw</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="err">$</span><span class="mi">1</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+
+<span class="c1">-- 不走索引：Seq Scan + Sort</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="err">$</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">DESC</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</code></pre></div>
+
+<p>pgvector README 的说法：查询要有 <code>ORDER BY</code> 和 <code>LIMIT</code>，而且 <code>ORDER BY</code> 必须直接是距离运算符的结果（不能是表达式），升序。想要相似度分数，放在 <code>SELECT</code> 列表里算，别放在 <code>ORDER BY</code> 里。</p>
+<p>另外两条：索引的运算符类要和查询的运算符一致（<code>vector_cosine_ops</code> 配 <code>&lt;=&gt;</code>，<code>vector_l2_ops</code> 配 <code>&lt;-&gt;</code>，<code>vector_ip_ops</code> 配 <code>&lt;#&gt;</code>），每种距离各建一个索引；表很小时规划器可能认为全表扫描更快。</p>
+<h2 id="7-存储与量化">7. 存储与量化</h2>
+<p>pgvector 的存储大小（<code>TestPGOperatorsAndStorage</code> 用 <code>pg_column_size</code> 验证了 64 维的情况）：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>每个向量</th>
+<th>64 维</th>
+<th>索引维数上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vector</code></td>
+<td>4 × 维数 + 8 字节</td>
+<td>264</td>
+<td>2,000</td>
+</tr>
+<tr>
+<td><code>halfvec</code></td>
+<td>2 × 维数 + 8 字节</td>
+<td>136</td>
+<td>4,000</td>
+</tr>
+<tr>
+<td><code>bit</code></td>
+<td>维数 / 8 + 8 字节</td>
+<td></td>
+<td>64,000</td>
+</tr>
+<tr>
+<td><code>sparsevec</code></td>
+<td>8 × 非零元素 + 16 字节</td>
+<td></td>
+<td>1,000 个非零元素</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意 <code>vector</code> 索引最多 2,000 维。<code>text-embedding-3-large</code> 和 <code>gemini-embedding-2</code> 默认都是 3072 维，直接建 HNSW 会失败。办法：用 <code>dimensions</code> 缩到 2,000 以内；或者用 <code>halfvec</code> 表达式索引（4,000 维以内）；或者二值量化。</p>
+<p><strong>int8 量化</strong>：每个分量缩放成一个字节，存储是 float32 的 1/4。练习里召回率 0.985（<code>TestInt8KeepsRecallAtQuarterTheMemory</code>）。</p>
+<p><strong>二值量化</strong>：每个分量只留符号位，存储是 float32 的 1/32，用汉明距离比较。损失很大，所以标准做法是“粗排多取，再用原向量精排”。实测（<code>TestBinaryQuantizationNeedsRerank</code>、<code>TestPGBinaryQuantizationWithRerank</code>）：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>只用汉明距离</th>
+<th>取 40 个再精排</th>
+<th>取 200 个再精排</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go</td>
+<td>0.273</td>
+<td>0.605</td>
+<td>0.911</td>
+</tr>
+<tr>
+<td>pgvector（表达式索引 + 子查询精排）</td>
+<td>0.273</td>
+<td></td>
+<td>0.920</td>
+</tr>
+</tbody>
+</table></div>
+<p>pgvector 的写法：</p>
+<div class="hl"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="n">hnsw</span><span class="w"> </span><span class="p">((</span><span class="n">binary_quantize</span><span class="p">(</span><span class="n">embedding</span><span class="p">)::</span><span class="nb">bit</span><span class="p">(</span><span class="mi">64</span><span class="p">))</span><span class="w"> </span><span class="n">bit_hamming_ops</span><span class="p">);</span>
+
+<span class="k">SELECT</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">embedding</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">items</span>
+<span class="w">  </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">binary_quantize</span><span class="p">(</span><span class="n">embedding</span><span class="p">)::</span><span class="nb">bit</span><span class="p">(</span><span class="mi">64</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;~&gt;</span><span class="w"> </span><span class="n">binary_quantize</span><span class="p">(</span><span class="err">$</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">200</span>
+<span class="p">)</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="err">$</span><span class="mi">1</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</code></pre></div>
+
+<p>这份合成数据维数低、簇内只靠噪声区分，二值量化表现不好，需要取很多候选。真实的高维 embedding 结果会不同，量化前一定要在自己的数据上测召回率。</p>
+<h2 id="8-选哪个">8. 选哪个</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>pgvector</th>
+<th>Qdrant</th>
+<th>Milvus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>形态</td>
+<td>Postgres 扩展</td>
+<td>独立的向量数据库</td>
+<td>独立的分布式向量数据库</td>
+</tr>
+<tr>
+<td>稠密索引</td>
+<td>HNSW、IVFFlat</td>
+<td>HNSW</td>
+<td>FLAT、IVF 系列、HNSW、DISKANN、GPU 索引等</td>
+</tr>
+<tr>
+<td>过滤</td>
+<td>SQL <code>WHERE</code>；0.8.0 起 iterative scan；部分索引、分区</td>
+<td>payload 索引 + 可过滤 HNSW；ACORN；strict mode 可拒绝未建索引字段上的过滤</td>
+<td>标量字段索引</td>
+</tr>
+<tr>
+<td>事务、JOIN</td>
+<td>有（就是 Postgres）</td>
+<td>无</td>
+<td>无</td>
+</tr>
+<tr>
+<td>混合检索</td>
+<td>配合 Postgres 全文检索，自己做 RRF</td>
+<td>稀疏向量、BM25 全文索引（v1.20.0 起支持 BM25 打分）</td>
+<td>稀疏向量、BM25</td>
+</tr>
+<tr>
+<td>扩展</td>
+<td>纵向加机器；只读副本；Citus 等分片</td>
+<td>分布式集群</td>
+<td>为大规模分布式设计</td>
+</tr>
+</tbody>
+</table></div>
+<p>我的建议：<strong>已经有 Postgres、向量在千万级以内，先用 pgvector。</strong> 向量和业务数据在同一个事务里，删除用户时向量一起删，权限过滤直接 JOIN，备份和复制沿用现有方案（README：pgvector 走 WAL，支持复制和时间点恢复）。等到单机内存放不下索引、或者需要 Qdrant / Milvus 的专门能力（更复杂的过滤图算法、GPU 索引、磁盘索引）时再迁移。迁移成本主要是数据同步和过滤逻辑重写，所以检索层要有一个自己的接口，别让业务代码直接拼 SQL。</p>
+<h2 id="9-练习代码导读">9. 练习代码导读</h2>
+<p><code>projects/30-embedding/</code>：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vec.go</code></td>
+<td>点积、L2、余弦距离、归一化、Matryoshka 截断</td>
+</tr>
+<tr>
+<td><code>exact.go</code></td>
+<td>精确 top-k（堆）、Recall</td>
+</tr>
+<tr>
+<td><code>data.go</code></td>
+<td>带簇结构的合成数据，固定种子</td>
+</tr>
+<tr>
+<td><code>hnsw.go</code></td>
+<td>HNSW：分层、插入、最佳优先搜索、后过滤、iterative 搜索</td>
+</tr>
+<tr>
+<td><code>quant.go</code></td>
+<td>int8 量化、二值量化、汉明距离、精排</td>
+</tr>
+<tr>
+<td><code>pg.go</code></td>
+<td>pgvector：建表、批量写入（<code>text[]</code> 转 <code>vector[]</code>）、<code>SET LOCAL</code> 查询、EXPLAIN</td>
+</tr>
+<tr>
+<td><code>core_test.go</code></td>
+<td>10 个纯 Go 测试</td>
+</tr>
+<tr>
+<td><code>pg_test.go</code></td>
+<td>6 个 pgvector 测试，没有 <code>DATABASE_URL</code> 时跳过</td>
+</tr>
+</tbody>
+</table></div>
+<div class="hl"><pre><span></span><code>cd projects/30-embedding
+make test                                   # 纯 Go 测试；pgvector 测试会跳过
+DATABASE_URL=postgres://... make test       # 连上装了 pgvector 的 Postgres 全部跑
+</code></pre></div>
+
+<p>本地起一个带 pgvector 的 Postgres：<code>docker run -d -e POSTGRES_PASSWORD=postgres -p 5432:5432 pgvector/pgvector:pg17</code>。</p>
+<h2 id="10-常见的坑">10. 常见的坑</h2>
+<ul>
+<li><strong>查询和文档用了不同的模型、不同的维数、不同的任务前缀。</strong> 结果不会报错，只是检索质量很差。</li>
+<li><strong>换了 embedding 模型却没有重新生成旧数据。</strong> 两个空间不兼容，混在一起比较没有意义。</li>
+<li><strong>自己截断向量后没有重新归一化，又用内积排序。</strong></li>
+<li><strong>以为过滤查询一定返回 LIMIT 条。</strong> HNSW 后过滤会少返回，而且不报错。开 iterative scan，或者用部分索引、分区。</li>
+<li><strong>ORDER BY 里写表达式。</strong> 用不上索引，变成全表扫描。</li>
+<li><strong>用 <code>&lt;#&gt;</code> 却忘了它是负内积。</strong></li>
+<li><strong>3072 维直接建 <code>vector</code> 的 HNSW。</strong> 上限 2,000 维。</li>
+<li><strong>多租户共用一个近似索引。</strong> 互相影响召回率和速度。</li>
+<li><strong>只看延迟，不看召回率。</strong> 定期拿精确检索当基准测召回率。</li>
+<li><strong>零向量。</strong> 余弦距离没有定义，也不进余弦索引。写入前检查。</li>
+</ul>
+<h2 id="11-练习">11. 练习</h2>
+<h3 id="练习-1读懂并跑通必做">练习 1：读懂并跑通（必做）</h3>
+<ul>
+<li><code>make test</code>，纯 Go 的 10 个测试通过。用 Docker 起一个 pgvector，设置 <code>DATABASE_URL</code> 再跑，16 个测试全部通过。</li>
+<li>读 <code>TestPostFilteringLosesResultsIterativeScanFixesIt</code>，回答：如果把过滤条件改成命中 1% 的行，默认 <code>ef_search=40</code> 时平均会返回几条？先估算，再改代码验证。</li>
+<li>把 HNSW 的 <code>M</code> 从 16 改成 8 和 32，<code>ef_search</code> 固定 40，记录召回率和平均算距离次数。</li>
+<li>在 psql 里对过滤查询分别运行 <code>EXPLAIN ANALYZE</code>，比较默认和开了 <code>hnsw.iterative_scan</code> 的计划与耗时。</li>
+</ul>
+<h3 id="练习-2启发式邻居选择必做">练习 2：启发式邻居选择（必做）</h3>
+<p>论文 Algorithm 4：从近到远看候选，只有当候选离新点比离所有已选邻居都近时才选它，选满 M 个为止；不够 M 个时，用被跳过的候选补齐（论文的 keepPrunedConnections）。直觉是：如果候选离某个已选邻居更近，那个方向已经有人了，不必再连一条边。</p>
+<ul>
+<li>给 <code>HNSW</code> 加 <code>Heuristic bool</code>，插入新点选邻居、邻居超出上限时裁剪，都用这个算法。</li>
+<li>写测试：同一份数据、同样的 M=16、ef_construction=64，比较 <code>ef_search</code> 为 10 和 40 时两种选择的召回率和平均算距离次数。</li>
+<li>召回率提高了，算距离的次数呢？比较时要固定什么才公平？</li>
+</ul>
+<h3 id="练习-3换-embedding-模型选做">练习 3：换 embedding 模型（选做）</h3>
+<p>线上已经有 <code>old-64</code> 模型生成的向量，要切到 <code>new-32</code>。切换期间两套向量都要能查。</p>
+<ul>
+<li>一张表存所有模型：<code>(model, item_id)</code> 主键，<code>embedding vector</code>（不写维数），<code>dims</code> 列加 <code>CHECK (vector_dims(embedding) = dims)</code>。</li>
+<li>每个模型一个部分表达式索引：<code>USING hnsw ((embedding::vector(64)) vector_cosine_ops) WHERE model = 'old-64'</code>。</li>
+<li>写入时检查维数；查询的写法必须和索引一致（同样的 cast、同样的 <code>WHERE model = ...</code>）。</li>
+<li>测试：两个模型的查询各自用上自己的索引；用 64 维的查询去查 <code>new-32</code>，数据库直接报错。</li>
+</ul>
+<h2 id="12-自测题">12. 自测题</h2>
+<ol>
+<li>三种距离在什么条件下排序完全一致？为什么？</li>
+<li>pgvector 的 <code>&lt;#&gt;</code> 为什么返回负内积？</li>
+<li>把 3072 维的 Matryoshka 向量截成 768 维后，直接用内积排序会有什么问题？OpenAI 和 Gemini 各自怎么处理？</li>
+<li>为什么查询和文档必须用同一个模型？<code>gemini-embedding-2</code> 的非对称检索怎么区分查询和文档？</li>
+<li>HNSW 的分层结构起什么作用？层数是怎么决定的？</li>
+<li><code>m</code>、<code>ef_construction</code>、<code>ef_search</code> 分别影响什么？哪个能在查询时调？</li>
+<li>同样的参数，pgvector 在 ef_search=10 时召回率比练习的实现高，主要原因是什么？</li>
+<li>过滤条件命中 10% 的行、ef_search=40，为什么平均只返回大约 4 条？有哪些办法？</li>
+<li><code>ORDER BY 1 - (embedding &lt;=&gt; q) DESC</code> 为什么用不上索引？</li>
+<li>为什么零向量不进余弦索引？</li>
+<li><code>text-embedding-3-large</code> 的 3072 维向量在 pgvector 里怎么建索引？</li>
+<li>二值量化为什么要“多取再精排”？取多少个怎么定？</li>
+<li>什么情况下先用 pgvector，什么情况下考虑 Qdrant 或 Milvus？</li>
+</ol>
+<h2 id="13-自测题答案">13. 自测题答案</h2>
+<ol>
+<li>所有向量都归一化到长度 1 时。此时点积等于余弦相似度，且 ‖a−b‖² = 2 − 2·cos(a,b)，三者是单调关系，所以排序相同。</li>
+<li>Postgres 的索引扫描只支持升序。返回负内积，三种距离就统一成“越小越相似”，都能用 <code>ORDER BY ... ASC LIMIT</code> 走索引。</li>
+<li>截断后长度小于 1，而且每个向量缩短的比例不同，内积会受长度影响，排序和余弦不一致。OpenAI 指南的手动截断示例在截断后自己做归一化（用 <code>dimensions</code> 参数由 API 返回短向量）；Gemini 文档说 <code>gemini-embedding-2</code> 对截短的维数自动重新归一化，<code>gemini-embedding-001</code> 要手动归一化。</li>
+<li>不同模型的向量空间不兼容，坐标没有可比性。<code>gemini-embedding-2</code> 不支持 <code>task_type</code>，要把任务写进文本：查询用 <code>task: search result | query: {content}</code>，文档用 <code>title: {title} | text: {content}</code>（没有标题写 <code>title: none</code>）。</li>
+<li>上层点少、边跨度大，用来快速接近目标区域；下层点多，用来精确定位。层号在插入时随机抽取，抽中更高层的概率指数下降，所以每升一层点数约为下一层的 1/M。</li>
+<li><code>m</code> 是每层每个点最多的邻居数，影响图质量、内存和建索引时间；<code>ef_construction</code> 是建索引时的候选宽度，越大图质量越好、建得越慢；<code>ef_search</code> 是查询时的候选宽度，越大召回越高、查询越慢。只有 <code>ef_search</code> 能在查询时调（pgvector 用 <code>SET hnsw.ef_search</code> 或 <code>SET LOCAL</code>）。</li>
+<li>邻居选择方式不同。练习只留最近的 M 个，邻居可能都挤在同一个方向；pgvector 的 <code>SelectNeighbors</code> 实现了论文的启发式选择（Algorithm 4），邻居分布在不同方向，图的导航性更好。</li>
+<li>近似索引先按距离取出大约 ef_search 个候选，再在这些候选上过滤。40 个候选里 10% 能通过，就是 4 个。办法：开 <code>hnsw.iterative_scan</code>（结果不够时继续扫索引）；给过滤列建 B-tree 索引让规划器先过滤再精确排序；过滤值少时建部分索引；过滤值多时按该列分区。</li>
+<li>pgvector 的索引只能服务 <code>ORDER BY 距离运算符 ASC LIMIT n</code> 这种形式。写成表达式后规划器无法把排序交给索引，只能全表扫描再排序。</li>
+<li>零向量没有方向，余弦距离没有定义（除以零）。pgvector README 明确说余弦距离的索引不收零向量；NULL 向量也不进任何索引。</li>
+<li><code>vector</code> 类型的索引最多 2,000 维。可以：调 API 时用 <code>dimensions</code> 缩到 2,000 以内（MRL 训练的模型损失较小）；用 <code>halfvec</code> 表达式索引（最多 4,000 维），如 <code>USING hnsw ((embedding::halfvec(3072)) halfvec_cosine_ops)</code>；或用 <code>binary_quantize</code> 表达式索引再精排。</li>
+<li>二值量化每维只留 1 bit，距离非常粗，前 k 个里错的很多。多取一些候选，再用原向量算精确距离重排，就能把真正的近邻找回来。取多少要在自己的数据上测：画出“候选数 → 召回率”的曲线，找到够用的点。练习的数据里取 40 个只有 0.605，取 200 个到 0.911。</li>
+<li>已经有 Postgres、向量在单机能放下的规模、需要和业务数据一起做事务和权限过滤时，先用 pgvector。需要专门的过滤图算法、大规模分布式、GPU 或磁盘索引，或者向量规模超出单机时，考虑 Qdrant 或 Milvus。无论选哪个，检索层都要有自己的接口，方便以后迁移。</li>
+</ol>
+<h2 id="14-参考答案">14. 参考答案</h2>
+<h3 id="练习-1">练习 1</h3>
+<ul>
+<li>命中 1% 的行：40 个候选里平均只有 0.4 个能通过。练习的数据上实测平均 0.47 条，大部分查询一条都拿不到。</li>
+<li>写课时实测（<code>ef_search=40</code>）：M=8 召回率 0.795、平均算 186 次距离；M=16 是 0.968、210 次；M=32 是 0.999、298 次。M 越大，图的连通性越好，召回越高，每一步要看的邻居也越多。数据和种子是固定的，你跑出来应该是同样的数字。</li>
+<li><code>EXPLAIN ANALYZE</code> 里，开了 iterative scan 的查询仍然是 <code>Index Scan</code>，但实际扫描的元组更多，耗时更长，返回的行数够了。</li>
+</ul>
+<h3 id="练习-2">练习 2</h3>
+<p><code>hnsw.go</code> 的改动（<code>diff</code> 输出，<code>&gt;</code> 开头的是新增行，<code>&lt;</code> 开头的是删掉的行）：</p>
+<div class="hl"><pre><span></span><code>14a15,16
+&gt;   // Heuristic 为 true 时用论文 Algorithm 4 选邻居：只留下“离新点比离已选邻居都近”的候选，让邻居分布在不同方向。
+&gt;   Heuristic bool
+56c58
+&lt;       neigh := firstN(cands, h.M)
+---
+&gt;       neigh := h.selectNeighbors(cands, h.M)
+78c80,113
+&lt;   return IDs(hs[:keep])
+---
+&gt;   return IDs(h.selectNeighbors(hs, keep))
+&gt; }
+&gt; 
+&gt; // selectNeighbors 的输入按到目标点的距离从近到远排好。
+&gt; func (h *HNSW) selectNeighbors(cands []Hit, m int) []Hit {
+&gt;   if !h.Heuristic {
+&gt;       return firstN(cands, m)
+&gt;   }
+&gt;   var out, skipped []Hit
+&gt;   for _, c := range cands {
+&gt;       if len(out) &gt;= m {
+&gt;           break
+&gt;       }
+&gt;       good := true
+&gt;       for _, r := range out {
+&gt;           if h.Metric(h.data[c.ID], h.data[r.ID]) &lt; c.Dist { // 离某个已选邻居更近：那个方向已经有人了
+&gt;               good = false
+&gt;               break
+&gt;           }
+&gt;       }
+&gt;       if good {
+&gt;           out = append(out, c)
+&gt;       } else {
+&gt;           skipped = append(skipped, c)
+&gt;       }
+&gt;   }
+&gt;   // 论文的 keepPrunedConnections：不够 m 个时用被跳过的补齐
+&gt;   for _, c := range skipped {
+&gt;       if len(out) &gt;= m {
+&gt;           break
+&gt;       }
+&gt;       out = append(out, c)
+&gt;   }
+&gt;   return out
+</code></pre></div>
+
+<p>测试：</p>
+<div class="hl"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">embedding</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">"testing"</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestHeuristicNeighborSelection</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">data</span><span class="p">,</span><span class="w"> </span><span class="nx">qs</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">fixture</span><span class="p">()</span>
+<span class="w">    </span><span class="nx">truth</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">q</span><span class="w"> </span><span class="nx">Vec</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="nx">Hit</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">ExactTopK</span><span class="p">(</span><span class="nx">data</span><span class="p">,</span><span class="w"> </span><span class="nx">q</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nx">MetricCosine</span><span class="p">,</span><span class="w"> </span><span class="kc">nil</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">recall</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">heuristic</span><span class="w"> </span><span class="kt">bool</span><span class="p">,</span><span class="w"> </span><span class="nx">ef</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">float64</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">h</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewHNSW</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="nx">MetricCosine</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">)</span>
+<span class="w">        </span><span class="nx">h</span><span class="p">.</span><span class="nx">Heuristic</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">heuristic</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">v</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">h</span><span class="p">.</span><span class="nx">Add</span><span class="p">(</span><span class="nx">v</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="nx">h</span><span class="p">.</span><span class="nx">EfSearch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ef</span>
+<span class="w">        </span><span class="nx">visits</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">        </span><span class="nx">r</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">meanRecall</span><span class="p">(</span><span class="nx">qs</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">q</span><span class="w"> </span><span class="nx">Vec</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="nx">Hit</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">hs</span><span class="p">,</span><span class="w"> </span><span class="nx">v</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">Search</span><span class="p">(</span><span class="nx">q</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span><span class="w"> </span><span class="nx">visits</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">v</span><span class="p">;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">hs</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="nx">truth</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">r</span><span class="p">,</span><span class="w"> </span><span class="nx">visits</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">qs</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">ef</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">}</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">rs</span><span class="p">,</span><span class="w"> </span><span class="nx">vs</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">recall</span><span class="p">(</span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nx">ef</span><span class="p">)</span>
+<span class="w">        </span><span class="nx">rh</span><span class="p">,</span><span class="w"> </span><span class="nx">vh</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">recall</span><span class="p">(</span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nx">ef</span><span class="p">)</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Logf</span><span class="p">(</span><span class="s">"ef=%d 简单选择 %.3f（%d 次距离）；启发式 %.3f（%d 次距离）"</span><span class="p">,</span><span class="w"> </span><span class="nx">ef</span><span class="p">,</span><span class="w"> </span><span class="nx">rs</span><span class="p">,</span><span class="w"> </span><span class="nx">vs</span><span class="p">,</span><span class="w"> </span><span class="nx">rh</span><span class="p">,</span><span class="w"> </span><span class="nx">vh</span><span class="p">)</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">rh</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">rs</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">"heuristic worse at ef=%d: %.3f &lt; %.3f"</span><span class="p">,</span><span class="w"> </span><span class="nx">ef</span><span class="p">,</span><span class="w"> </span><span class="nx">rh</span><span class="p">,</span><span class="w"> </span><span class="nx">rs</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>写课时的沙箱结果：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>ef_search=10</th>
+<th>ef_search=40</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>简单选择</td>
+<td>0.860（平均 156 次距离）</td>
+<td>0.968（210 次）</td>
+</tr>
+<tr>
+<td>启发式</td>
+<td>0.978（211 次）</td>
+<td>1.000（393 次）</td>
+</tr>
+</tbody>
+</table></div>
+<p>召回率提高了，但算距离的次数也增加了。所以“启发式在同样的 ef 下召回更高”还不能直接说明它更好，公平的比较是<strong>固定召回率看成本</strong>，或者固定成本看召回率：比如简单选择要把 ef 调到多少才能到 0.978，那时算了多少次距离。这和第 4.3 节表格一样，要画“距离次数 → 召回率”的曲线，而不是只比同一个 ef。</p>
+<h3 id="练习-3">练习 3</h3>
+<p><code>migrate.go</code>：</p>
+<div class="hl"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">embedding</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s">"context"</span>
+<span class="w">    </span><span class="s">"fmt"</span>
+
+<span class="w">    </span><span class="s">"github.com/jackc/pgx/v5/pgxpool"</span>
+<span class="p">)</span>
+
+<span class="c1">// 换 embedding 模型时，新旧向量不在同一个空间里，不能混着比。</span>
+<span class="c1">// 做法：同一张表按 model 存多份向量（维数可以不同），每个模型一个部分索引，查询时必须带上 model。</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">MigrationSchema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">`</span>
+<span class="s">CREATE EXTENSION IF NOT EXISTS vector;</span>
+<span class="s">DROP SCHEMA IF EXISTS %[1]s CASCADE;</span>
+<span class="s">CREATE SCHEMA %[1]s;</span>
+<span class="s">CREATE TABLE %[1]s.embeddings (</span>
+<span class="s">  model     text   NOT NULL,</span>
+<span class="s">  item_id   int    NOT NULL,</span>
+<span class="s">  dims      int    NOT NULL,</span>
+<span class="s">  embedding vector NOT NULL,              -- 不写维数，才能放不同维数的向量</span>
+<span class="s">  PRIMARY KEY (model, item_id),</span>
+<span class="s">  CHECK (vector_dims(embedding) = dims)</span>
+<span class="s">);</span>
+<span class="s">CREATE INDEX emb_old ON %[1]s.embeddings USING hnsw ((embedding::vector(64)) vector_cosine_ops) WHERE model = 'old-64';</span>
+<span class="s">CREATE INDEX emb_new ON %[1]s.embeddings USING hnsw ((embedding::vector(32)) vector_cosine_ops) WHERE model = 'new-32';</span>
+<span class="s">`</span>
+
+<span class="kd">type</span><span class="w"> </span><span class="nx">ModelSpec</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">Name</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">    </span><span class="nx">Dims</span><span class="w"> </span><span class="kt">int</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">SetupMigration</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">pool</span><span class="w"> </span><span class="o">*</span><span class="nx">pgxpool</span><span class="p">.</span><span class="nx">Pool</span><span class="p">,</span><span class="w"> </span><span class="nx">schema</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">error</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">pool</span><span class="p">.</span><span class="nx">Exec</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Sprintf</span><span class="p">(</span><span class="nx">MigrationSchema</span><span class="p">,</span><span class="w"> </span><span class="nx">schema</span><span class="p">))</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">PutEmbedding</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">pool</span><span class="w"> </span><span class="o">*</span><span class="nx">pgxpool</span><span class="p">.</span><span class="nx">Pool</span><span class="p">,</span><span class="w"> </span><span class="nx">schema</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="w"> </span><span class="nx">ModelSpec</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">v</span><span class="w"> </span><span class="nx">Vec</span><span class="p">)</span><span class="w"> </span><span class="kt">error</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">v</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">m</span><span class="p">.</span><span class="nx">Dims</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Errorf</span><span class="p">(</span><span class="s">"model %s wants %d dims, got %d"</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="p">.</span><span class="nx">Name</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="p">.</span><span class="nx">Dims</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">v</span><span class="p">))</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">pool</span><span class="p">.</span><span class="nx">Exec</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Sprintf</span><span class="p">(</span><span class="s">`INSERT INTO %s.embeddings VALUES ($1, $2, $3, $4::vector)</span>
+<span class="s">      ON CONFLICT (model, item_id) DO UPDATE SET embedding = EXCLUDED.embedding`</span><span class="p">,</span><span class="w"> </span><span class="nx">schema</span><span class="p">),</span>
+<span class="w">        </span><span class="nx">m</span><span class="p">.</span><span class="nx">Name</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="p">.</span><span class="nx">Dims</span><span class="p">,</span><span class="w"> </span><span class="nx">Literal</span><span class="p">(</span><span class="nx">v</span><span class="p">))</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
+<span class="p">}</span>
+
+<span class="c1">// SearchModel 的 SQL 必须和部分索引的写法一致（同样的 cast、同样的 WHERE），否则用不上索引。</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">SearchModelSQL</span><span class="p">(</span><span class="nx">schema</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="w"> </span><span class="nx">ModelSpec</span><span class="p">)</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Sprintf</span><span class="p">(</span><span class="s">`SELECT item_id FROM %s.embeddings WHERE model = '%s'</span>
+<span class="s">      ORDER BY embedding::vector(%d) &lt;=&gt; $1::vector(%d) LIMIT 5`</span><span class="p">,</span><span class="w"> </span><span class="nx">schema</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="p">.</span><span class="nx">Name</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="p">.</span><span class="nx">Dims</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="p">.</span><span class="nx">Dims</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>migrate_test.go</code>：</p>
+<div class="hl"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">embedding</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s">"context"</span>
+<span class="w">    </span><span class="s">"os"</span>
+<span class="w">    </span><span class="s">"strings"</span>
+<span class="w">    </span><span class="s">"testing"</span>
+
+<span class="w">    </span><span class="s">"github.com/jackc/pgx/v5"</span>
+<span class="w">    </span><span class="s">"github.com/jackc/pgx/v5/pgxpool"</span>
+<span class="p">)</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestModelMigrationKeepsSpacesApart</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">url</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">os</span><span class="p">.</span><span class="nx">Getenv</span><span class="p">(</span><span class="s">"DATABASE_URL"</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">url</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">""</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Skip</span><span class="p">(</span><span class="s">"DATABASE_URL not set"</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">ctx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Background</span><span class="p">()</span>
+<span class="w">    </span><span class="nx">pool</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">pgxpool</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">url</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">defer</span><span class="w"> </span><span class="nx">pool</span><span class="p">.</span><span class="nx">Close</span><span class="p">()</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"lesson_5_1_migrate"</span>
+<span class="w">    </span><span class="k">defer</span><span class="w"> </span><span class="nx">pool</span><span class="p">.</span><span class="nx">Exec</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="s">"DROP SCHEMA IF EXISTS "</span><span class="o">+</span><span class="nx">schema</span><span class="o">+</span><span class="s">" CASCADE"</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">SetupMigration</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">pool</span><span class="p">,</span><span class="w"> </span><span class="nx">schema</span><span class="p">);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">oldM</span><span class="p">,</span><span class="w"> </span><span class="nx">newM</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ModelSpec</span><span class="p">{</span><span class="s">"old-64"</span><span class="p">,</span><span class="w"> </span><span class="mi">64</span><span class="p">},</span><span class="w"> </span><span class="nx">ModelSpec</span><span class="p">{</span><span class="s">"new-32"</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="p">}</span>
+<span class="w">    </span><span class="nx">data</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">fixture</span><span class="p">()</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">300</span><span class="p">;</span><span class="w"> </span><span class="nx">id</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">PutEmbedding</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">pool</span><span class="p">,</span><span class="w"> </span><span class="nx">schema</span><span class="p">,</span><span class="w"> </span><span class="nx">oldM</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="p">[</span><span class="nx">id</span><span class="p">]);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="c1">// “新模型”：这里用另一份随机数据代替，重点是它和旧向量不在同一个空间</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">PutEmbedding</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">pool</span><span class="p">,</span><span class="w"> </span><span class="nx">schema</span><span class="p">,</span><span class="w"> </span><span class="nx">newM</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">Clustered</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">0.1</span><span class="p">,</span><span class="w"> </span><span class="kt">int64</span><span class="p">(</span><span class="nx">id</span><span class="p">))[</span><span class="mi">0</span><span class="p">]);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">PutEmbedding</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">pool</span><span class="p">,</span><span class="w"> </span><span class="nx">schema</span><span class="p">,</span><span class="w"> </span><span class="nx">newM</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="s">"64-dim vector accepted for 32-dim model"</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">pool</span><span class="p">.</span><span class="nx">Exec</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="s">"ANALYZE "</span><span class="o">+</span><span class="nx">schema</span><span class="o">+</span><span class="s">".embeddings"</span><span class="p">);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="p">[]</span><span class="nx">ModelSpec</span><span class="p">{</span><span class="nx">oldM</span><span class="p">,</span><span class="w"> </span><span class="nx">newM</span><span class="p">}</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">q</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">Literal</span><span class="p">(</span><span class="nx">data</span><span class="p">[</span><span class="mi">0</span><span class="p">][:</span><span class="nx">m</span><span class="p">.</span><span class="nx">Dims</span><span class="p">])</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="nx">plan</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span>
+<span class="w">        </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">pgx</span><span class="p">.</span><span class="nx">BeginFunc</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">pool</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">tx</span><span class="w"> </span><span class="nx">pgx</span><span class="p">.</span><span class="nx">Tx</span><span class="p">)</span><span class="w"> </span><span class="kt">error</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">tx</span><span class="p">.</span><span class="nx">Exec</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="s">"SET LOCAL enable_seqscan = off; SET LOCAL enable_bitmapscan = off"</span><span class="p">);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="nx">rows</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">tx</span><span class="p">.</span><span class="nx">Query</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="s">"EXPLAIN "</span><span class="o">+</span><span class="nx">SearchModelSQL</span><span class="p">(</span><span class="nx">schema</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="p">),</span><span class="w"> </span><span class="nx">q</span><span class="p">)</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="nx">plan</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">pgx</span><span class="p">.</span><span class="nx">CollectRows</span><span class="p">(</span><span class="nx">rows</span><span class="p">,</span><span class="w"> </span><span class="nx">pgx</span><span class="p">.</span><span class="nx">RowTo</span><span class="p">[</span><span class="kt">string</span><span class="p">])</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
+<span class="w">        </span><span class="p">})</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="nx">want</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">string</span><span class="p">{</span><span class="s">"old-64"</span><span class="p">:</span><span class="w"> </span><span class="s">"emb_old"</span><span class="p">,</span><span class="w"> </span><span class="s">"new-32"</span><span class="p">:</span><span class="w"> </span><span class="s">"emb_new"</span><span class="p">}[</span><span class="nx">m</span><span class="p">.</span><span class="nx">Name</span><span class="p">]</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">strings</span><span class="p">.</span><span class="nx">Contains</span><span class="p">(</span><span class="nx">strings</span><span class="p">.</span><span class="nx">Join</span><span class="p">(</span><span class="nx">plan</span><span class="p">,</span><span class="w"> </span><span class="s">"\n"</span><span class="p">),</span><span class="w"> </span><span class="nx">want</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">"%s did not use %s:\n%s"</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="p">.</span><span class="nx">Name</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">,</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">Join</span><span class="p">(</span><span class="nx">plan</span><span class="p">,</span><span class="w"> </span><span class="s">"\n"</span><span class="p">))</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// 用旧模型的 64 维查询去查新模型的列：维数对不上，数据库直接报错，而不是返回一堆没意义的结果</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">pool</span><span class="p">.</span><span class="nx">Exec</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">SearchModelSQL</span><span class="p">(</span><span class="nx">schema</span><span class="p">,</span><span class="w"> </span><span class="nx">newM</span><span class="p">),</span><span class="w"> </span><span class="nx">Literal</span><span class="p">(</span><span class="nx">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]));</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="s">"cross-model query should fail on dimension mismatch"</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>要点：</p>
+<ul>
+<li><code>embedding vector</code> 不写维数，同一列才能放不同维数的向量；pgvector README 的 FAQ 给的就是这个做法，索引只能建在同一维数的行上，所以用“表达式 cast + 部分索引”。</li>
+<li>查询要和索引写得一模一样：<code>embedding::vector(64)</code> 和 <code>WHERE model = 'old-64'</code>，否则规划器认不出来。</li>
+<li>表只有 300 行时，规划器更愿意用主键索引过滤后排序，所以测试里关掉了顺序扫描和位图扫描，只为确认“能用上”向量索引。数据量大时它会自己选。</li>
+<li>维数不对时数据库直接报错，比静默返回无意义的结果好。切换完成、确认新模型效果后，删掉旧模型的行和索引。</li>
+</ul>
+<p>练习 2 和练习 3 的代码在写课时的沙箱里跑通了（连同原有测试共 18 个，<code>-race</code> 通过）。</p>
+<h2 id="完成标准">完成标准</h2>
+<ul>
+<li><code>make test</code> 通过；连上 pgvector 后 16 个测试全部通过。</li>
+<li>能说清楚三种距离什么时候排序一致，<code>&lt;#&gt;</code> 为什么是负的。</li>
+<li>能解释 Matryoshka 截断后为什么要重新归一化，以及 OpenAI、Gemini 各自怎么处理。</li>
+<li>能画出 HNSW 的分层结构，说出 <code>m</code>、<code>ef_construction</code>、<code>ef_search</code> 各影响什么。</li>
+<li>能解释过滤查询为什么少返回结果，并说出至少三种解决办法。</li>
+<li>能用召回率而不是“感觉”评估一个近似索引或量化方案。</li>
+<li>能根据项目情况在 pgvector、Qdrant、Milvus 之间做选择并给出理由。</li>
+</ul>
+    <nav class="pager"><a class="prev" href="04-06-no-framework.html"><span>← 上一课 4.6</span>框架取舍：何时不用框架</a></nav>
+    <p class="foot">© 2026 duang777 · 课件源文件：<a href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/notes/05-memory/01-embedding-vector-db.md">notes/05-memory/01-embedding-vector-db.md</a></p>
+  </article>
+</div>
+<script>
+document.getElementById("theme-toggle").addEventListener("click",function(){var r=document.documentElement,n=r.getAttribute("data-theme")==="light"?"dark":"light";r.setAttribute("data-theme",n);try{localStorage.setItem("x-theme",n)}catch(e){}});
+document.querySelectorAll('article pre').forEach(function(pre){
+  var b=document.createElement('button');b.className='code__copy';b.textContent='复制';
+  b.onclick=function(){navigator.clipboard.writeText(pre.innerText).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制'},1200)})};
+  pre.parentNode.insertBefore(b,pre);
+});
+var links=[].slice.call(document.querySelectorAll('.toc a')),map={};
+links.forEach(function(a){map[decodeURIComponent(a.getAttribute('href').slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&map[e.target.id]){links.forEach(function(l){l.classList.remove('on')});map[e.target.id].classList.add('on')}})},{rootMargin:'-80px 0px -70% 0px'});
+document.querySelectorAll('article h1[id],article h2[id]').forEach(function(h){io.observe(h)});
+</script>
+</body>
+</html>

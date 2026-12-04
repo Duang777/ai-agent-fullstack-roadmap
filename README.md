@@ -102,6 +102,12 @@
 | 4.5 | TS 生态：Vercel AI SDK、Mastra、OpenAI Agents SDK (JS) | 用真库（ai 7.0.183、@mastra/core 1.86.0、@openai/agents 0.22.0）：AI SDK 7 的改名清单；ToolLoopAgent 与 generateText 的默认步数（20 与 1）、isStepCount 与 stoppedBy、工具抛错 / 不存在 / 参数错误都交给模型、并发与流式事件；toolApproval 的两次调用、状态即消息历史、客户端篡改审批与 HMAC 签名；Mastra 直接用 AI SDK 模型、默认 maxSteps 5、requireApproval 与 suspend()、storage 快照与跨实例恢复、workflow 的 branch 与步骤级 suspend / resume；OpenAI Agents JS 的 Model 接口、maxTurns 抛错、工具错误默认文案、toolNotFoundBehavior、needsApproval 与 RunState；同一个上限三种结束方式 | [课件](notes/04-frameworks/05-ts-ecosystem.md) | [`28-ts-ecosystem`](projects/28-ts-ecosystem) | 📖 学习中 |
 | 4.6 | 框架取舍：何时不用框架 | 七个框架的上限默认值、数法与结束方式汇总；框架替你做的两类工作（循环本身 vs 跟着外部变的 provider 翻译、流式、推理内容、前端协议、持久化）；框架的代价（抽象遮住 prompt、默认值与语义随版本变、状态格式被框架定义、依赖体积）；纯标准库手写循环：上限返回错误、错误交给模型、并发与按序写回、只重试可重试错误、可序列化 State、参数指纹绑定审批、Done 防重复执行与幂等键；Anthropic 与 OpenAI Responses 的请求格式差异；决策清单与“工具不依赖框架” | [课件](notes/04-frameworks/06-no-framework.md) | [`29-no-framework`](projects/29-no-framework) | 📖 学习中 |
 
+### 05 · 记忆与检索
+
+| # | 主题 | 核心内容 | 课件 | 练习 | 状态 |
+|---|---|---|---|---|---|
+| 5.1 | Embedding 与向量库：pgvector、Qdrant、Milvus | OpenAI text-embedding-3 与 gemini-embedding-2 的维数、归一化、任务前缀、空间不兼容；三种距离与归一化后排序一致、`<#>` 是负内积；Matryoshka 截断要重新归一化；精确 top-k 与 Recall@k；手写 HNSW（分层、m / ef_construction / ef_search）对照 pgvector 实测召回；过滤后只返回 4 条与 iterative scan、部分索引、分区、多租户；ORDER BY 表达式用不上索引；vector / halfvec 存储与 2,000 维索引上限；int8 与二值量化加精排；零向量不进余弦索引；pgvector、Qdrant、Milvus 取舍 | [课件](notes/05-memory/01-embedding-vector-db.md) | [`30-embedding`](projects/30-embedding) | 📖 学习中 |
+
 ### 全部模块
 
 四个阶段：**A 打地基** → **B 能做出来** → **C 上生产** → **D 深入与实战**。阶段 C 是 Demo 和生产系统的分水岭：Eval 回答“有多准”，Tracing 回答“哪里坏了”，高可用回答“挂了怎么办”，性能与成本回答“为什么慢、为什么贵”。
@@ -113,7 +119,7 @@
 | A | 02 工具调用与协议 | Function Calling、MCP、A2A、Computer Use、代码沙箱 | `█████` 5/5 |
 | B | 03 Agent 架构 | ReAct、Agent Loop、多智能体、长任务、状态与数据模型、Coding / Deep Research Agent | `███░░░░` 3/7 |
 | B | 04 框架与 SDK | LangGraph、OpenAI / Claude Agent SDK、Eino、Vercel AI SDK、Mastra | `░░░░░░` 0/6（4.1–4.6 学习中） |
-| B | 05 记忆与检索 | 向量库、混合检索、Rerank、GraphRAG、记忆、检索评测 | `░░░░░` 0/5 |
+| B | 05 记忆与检索 | 向量库、混合检索、Rerank、GraphRAG、记忆、检索评测 | `░░░░░` 0/5（5.1 学习中） |
 | C | 06 评测体系 | 测试工程、任务集构造、pass^k、LLM-as-Judge 校准、SWE-bench / τ²-bench、CI 门禁、模型版本迁移、A/B | `░░░░░░░░░` 0/9 |
 | C | 07 可观测性 | OpenTelemetry GenAI、Langfuse、TTFT / P99 / 成本指标、会话回放、SLO | `░░░░░` 0/5 |
 | C | 08 高可用与可靠性 | 超时重试幂等、熔断限流、多供应商容灾、Temporal 断点恢复、后台任务、故障演练 | `░░░░░░░` 0/7 |
@@ -224,6 +230,10 @@ cd projects/28-ts-ecosystem && npm install && npm run typecheck && npm test
 
 # 4.6 框架取舍：不用框架手写工具循环（纯标准库）
 cd projects/29-no-framework && make test
+
+# 5.1 Embedding 与向量库（pgvector 测试需要 DATABASE_URL，没有就跳过）
+docker run -d -e POSTGRES_PASSWORD=postgres -p 5432:5432 pgvector/pgvector:pg17
+cd projects/30-embedding && DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable make test
 ```
 
 推荐学习方式：先读课件 → 关掉参考答案自己写练习 → 跑测试 → 再对照参考实现。

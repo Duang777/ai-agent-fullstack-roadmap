@@ -263,14 +263,14 @@
         <section class="stats" data-reveal>
           <div class="stat"><span class="stat__fig x-mono">14</span><span class="stat__label">模块</span></div>
           <div class="stat"><span class="stat__fig x-mono">84</span><span class="stat__label">知识点</span></div>
-          <div class="stat"><span class="stat__fig x-mono">Day 24</span><span class="stat__label">今天</span></div>
+          <div class="stat"><span class="stat__fig x-mono">Day 25</span><span class="stat__label">今天</span></div>
           <div class="stat"><span class="stat__fig x-mono">20/84</span><span class="stat__label">已完成</span></div>
         </section>
 
         <section class="section" id="progress" data-nav="进度">
           <div class="head" data-reveal>
             <p class="head__eyebrow x-kicker">当前进度</p>
-            <h2 class="x-h2">00 基础功底、01 LLM 原理与使用、02 工具调用与协议全部完成；03 Agent 架构已完成 3.1–3.3，3.4–3.7 练习进行中，模块 03 课件全部完成；04 框架与 SDK 进行中，4.1 LangGraph、4.2 OpenAI Agents SDK、4.3 Claude Agent SDK、4.4 Go 生态、4.5 TS 生态、4.6 框架取舍已发布，模块 04 课件全部完成。</h2>
+            <h2 class="x-h2">00 基础功底、01 LLM 原理与使用、02 工具调用与协议全部完成；03 Agent 架构已完成 3.1–3.3，3.4–3.7 练习进行中，模块 03 课件全部完成；04 框架与 SDK 进行中，4.1 LangGraph、4.2 OpenAI Agents SDK、4.3 Claude Agent SDK、4.4 Go 生态、4.5 TS 生态、4.6 框架取舍已发布，模块 04 课件全部完成；05 记忆与检索开始，5.1 Embedding 与向量库已发布。</h2>
             <p class="head__sub">学完且有笔记或代码产出，才在 ROADMAP 里打勾。</p>
           </div>
           <div class="x-progress" data-reveal>
@@ -848,6 +848,25 @@
                 <dd><span class="chip x-chip x-chip--live">进行中</span></dd>
               </dl>
             </article>
+            <article class="step">
+              <div class="step__intro">
+                <p class="step__num x-step-num">5.1</p>
+                <p class="step__eyebrow">进行中 · 05 记忆与检索</p>
+              </div>
+              <div>
+                <h3>Embedding 与向量库：pgvector、Qdrant、Milvus</h3>
+                <p class="sub">三种距离什么时候排序一致，Matryoshka 截断为什么要重新归一化；手写 HNSW，再在真实的 pgvector 里测 ef_search 和召回率；过滤查询只返回 4 条的坑和 iterative scan；int8 与二值量化加精排。</p>
+                <div class="links" style="margin-top: 16px">
+                  <a class="x-btn x-btn--primary" href="notes/05-01-embedding-vector-db.html">在线阅读</a>
+                </div>
+              </div>
+              <dl class="step__panel">
+                <dt>课件</dt>
+                <dd><span class="chip x-chip x-chip--done">已完成</span></dd>
+                <dt>练习</dt>
+                <dd><span class="chip x-chip x-chip--live">进行中</span></dd>
+              </dl>
+            </article>
           </div>
         </section>
 
@@ -858,6 +877,20 @@
           </div>
           <ol class="timeline" data-reveal>
             <li class="is-current">
+              <p class="timeline__when"><span class="x-mono">Day 25 · 2026-12-04</span></p>
+              <div class="timeline__what">
+                <p><strong>Embedding 与向量库：近似检索要拿召回率说话</strong></p>
+                <ul>
+                  <li>归一化后余弦、内积、L2 排序一致；截断向量要重新归一化</li>
+                  <li>手写 HNSW：ef_search 从 10 到 100，召回 0.86 → 1.00，只算暴力扫描 8% 的距离</li>
+                  <li>pgvector 过滤查询默认平均只返回 4.26 条，开 iterative scan 才够 10 条</li>
+                  <li>二值量化只用汉明距离召回 0.27，多取 200 个再精排到 0.92</li>
+                </ul>
+                <p class="x-think">思考：你的检索有没有带过滤条件？它真的返回了 LIMIT 条吗？</p>
+              </div>
+              <p><a class="x-btn x-btn--ghost" href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/logs/2026-12-04.md" target="_blank" rel="noopener">日志</a></p>
+            </li>
+            <li>
               <p class="timeline__when"><span class="x-mono">Day 24 · 2026-12-02</span></p>
               <div class="timeline__what">
                 <p><strong>框架取舍：先弄清框架替你做了什么</strong></p>
@@ -1294,7 +1327,7 @@
               </ul>
             </div>
             <div class="x-card">
-              <div class="x-card__top"><span class="x-card__num">05</span><span class="chip x-chip">未开始</span></div>
+              <div class="x-card__top"><span class="x-card__num">05</span><span class="chip x-chip x-chip--live">进行中</span></div>
               <h3>记忆与检索</h3>
               <ul>
                 <li>Embedding、向量库（pgvector、Qdrant、Milvus）</li>

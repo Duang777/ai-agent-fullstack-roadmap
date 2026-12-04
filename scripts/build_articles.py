@@ -19,7 +19,7 @@ OUT = ROOT / "docs" / "notes"
 REPO = "https://github.com/Duang777/ai-agent-fullstack-roadmap"
 
 # 课件顺序。新增一课，在这里加一行。
-MODULES = {"00": "00 · 基础功底", "01": "01 · LLM 原理与使用", "02": "02 · 工具调用与协议", "03": "03 · Agent 架构", "04": "04 · 框架与 SDK"}
+MODULES = {"00": "00 · 基础功底", "01": "01 · LLM 原理与使用", "02": "02 · 工具调用与协议", "03": "03 · Agent 架构", "04": "04 · 框架与 SDK", "05": "05 · 记忆与检索"}
 
 LESSONS = [
     ("notes/00-foundations/01-go.md", "00-01-go", "0.1", "Go 基础与并发", "5–6 小时"),
@@ -52,6 +52,7 @@ LESSONS = [
     ("notes/04-frameworks/04-go-ecosystem.md", "04-04-go-ecosystem", "4.4", "Go 生态：Eino、Genkit Go 与官方 MCP Go SDK", "4–5 小时"),
     ("notes/04-frameworks/05-ts-ecosystem.md", "04-05-ts-ecosystem", "4.5", "TS 生态：Vercel AI SDK、Mastra 与 OpenAI Agents SDK (JS)", "4–5 小时"),
     ("notes/04-frameworks/06-no-framework.md", "04-06-no-framework", "4.6", "框架取舍：何时不用框架", "3–4 小时"),
+    ("notes/05-memory/01-embedding-vector-db.md", "05-01-embedding-vector-db", "5.1", "Embedding 与向量库：pgvector、Qdrant、Milvus", "4–5 小时"),
 ]
 
 CSS = r"""
