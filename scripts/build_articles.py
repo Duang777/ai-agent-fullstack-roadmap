@@ -53,6 +53,7 @@ LESSONS = [
     ("notes/04-frameworks/05-ts-ecosystem.md", "04-05-ts-ecosystem", "4.5", "TS 生态：Vercel AI SDK、Mastra 与 OpenAI Agents SDK (JS)", "4–5 小时"),
     ("notes/04-frameworks/06-no-framework.md", "04-06-no-framework", "4.6", "框架取舍：何时不用框架", "3–4 小时"),
     ("notes/05-memory/01-embedding-vector-db.md", "05-01-embedding-vector-db", "5.1", "Embedding 与向量库：pgvector、Qdrant、Milvus", "4–5 小时"),
+    ("notes/05-memory/02-chunking-hybrid-rerank.md", "05-02-chunking-hybrid-rerank", "5.2", "分块、混合检索（BM25 + 向量）与 Rerank", "4–5 小时"),
 ]
 
 CSS = r"""

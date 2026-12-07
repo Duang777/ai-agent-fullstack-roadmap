@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>5.2 分块、混合检索（BM25 + 向量）与 Rerank · AI Agent 全栈</title>
+<meta name="description" content="5.2 分块、混合检索（BM25 + 向量）与 Rerank。duang777 的 AI Agent 全栈公开学习课件。" />
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("x-theme")==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
+<style>
+:root{
+  --bg:#0a0a0a;--surface:#111;--text:#ededed;--text-2:#a1a1a1;--text-3:rgb(255 255 255/.4);
+  --line:rgb(255 255 255/.1);--line-2:rgb(255 255 255/.06);
+  --body:#d4d4d4;--code-bg:#1a1a1a;--pre-bg:#0f0f0f;--nav-bg:rgb(10 10 10/.8);--sb:#2a2a2a;--sb-h:#3a3a3a;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+:root[data-theme="light"]{--bg:#fff;--surface:#fafafa;--text:#0a0a0a;--text-2:#555;--text-3:rgb(0 0 0/.42);--line:rgb(0 0 0/.1);--line-2:rgb(0 0 0/.06);--body:#333;--code-bg:#f2f2f2;--pre-bg:#fafafa;--nav-bg:rgb(255 255 255/.85);--sb:#d4d4d4;--sb-h:#bdbdbd}
+:root[data-theme="light"]{color-scheme:light}
+.toc{scrollbar-width:none}.toc::-webkit-scrollbar{display:none}
+html{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--sb);border-radius:8px}::-webkit-scrollbar-thumb:hover{background:var(--sb-h)}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.nav{position:sticky;top:0;z-index:10;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:var(--nav-bg);backdrop-filter:blur(12px)}
+.nav__brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:14px;font-weight:500}
+.nav__dot{width:10px;height:10px;border-radius:3px;background:var(--text)}
+.nav__links{display:flex;gap:20px;font-size:14px;color:var(--text-2)}
+.nav__links a{text-decoration:none}.nav__links a:hover{color:var(--text)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px}
+.toc{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding:40px 0 40px;font-size:13px;line-height:1.6}
+.toc__label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--text-3);text-transform:uppercase;margin-bottom:12px}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc a{display:block;padding:4px 0 4px 12px;border-left:1px solid var(--line);color:var(--text-2);text-decoration:none}
+.toc a:hover,.toc a.on{color:var(--text);border-left-color:var(--text)}
+.toc ul ul a{padding-left:24px;font-size:12.5px;color:var(--text-3)}
+.toc ul ul a:hover,.toc ul ul a.on{color:var(--text)}
+article{min-width:0;max-width:760px;padding:48px 0 96px}
+.meta{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--text-3);margin-bottom:16px}
+article h1.title{font-size:40px;line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 24px}
+article h1{font-size:28px;line-height:1.3;letter-spacing:-.01em;font-weight:600;margin:72px 0 20px;padding-top:32px;border-top:1px solid var(--line)}
+article h2{font-size:22px;line-height:1.4;font-weight:600;margin:48px 0 16px}
+article h3{font-size:18px;font-weight:600;margin:36px 0 12px}
+article h4{font-size:16px;font-weight:600;margin:28px 0 8px}
+article p{margin:0 0 18px;color:var(--body)}
+article strong{color:var(--text);font-weight:600}
+article ul,article ol{padding-left:22px;margin:0 0 18px;color:var(--body)}
+article li{margin:4px 0}
+article a{text-decoration:underline;text-decoration-color:var(--text-3);text-underline-offset:3px}
+article a:hover{text-decoration-color:var(--text)}
+article hr{border:0;border-top:1px solid var(--line);margin:48px 0}
+article blockquote{margin:0 0 20px;padding:12px 18px;border-left:2px solid var(--text-2);background:var(--surface);border-radius:0 8px 8px 0;color:var(--text-2)}
+article blockquote p{margin:6px 0;color:var(--text-2)}
+article code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--line-2);border-radius:5px;padding:1px 6px}
+article pre{position:relative;margin:0 0 22px;padding:16px 18px;background:var(--pre-bg);border:1px solid var(--line);border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.65}
+article pre code{background:none;border:0;padding:0;font-size:inherit}
+.code{position:relative}
+.code__lang{position:absolute;top:8px;right:46px;font-family:var(--mono);font-size:11px;color:var(--text-3);z-index:1}
+.code__copy{position:absolute;top:6px;right:8px;z-index:1;font:11px var(--mono);color:var(--text-2);background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:2px 7px;cursor:pointer}
+.code__copy:hover{color:var(--text)}
+.tbl{overflow-x:auto;margin:0 0 22px;border:1px solid var(--line);border-radius:10px}
+article table{border-collapse:collapse;width:100%;font-size:14px}
+article th,article td{padding:10px 14px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top}
+article th{font-weight:600;background:var(--surface);color:var(--text)}
+article tr:last-child td{border-bottom:0}
+article details{margin:0 0 18px;border:1px solid var(--line);border-radius:10px;padding:10px 16px;background:var(--surface)}
+article summary{cursor:pointer;font-weight:500}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:72px;padding-top:32px;border-top:1px solid var(--line)}
+.pager a{display:block;padding:16px 18px;border:1px solid var(--line);border-radius:10px;text-decoration:none}
+.pager a:hover{border-color:var(--text-2)}
+.pager span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--text-3)}
+.pager .next{text-align:right;grid-column:2}
+.foot{margin-top:40px;font-size:13px;color:var(--text-3)}
+/* 代码高亮：黑白灰为主 */
+.hl .c,.hl .c1,.hl .cm,.hl .ch,.hl .cs,.hl .cp,.hl .cpf{color:#6b6b6b;font-style:italic}
+.hl .k,.hl .kd,.hl .kn,.hl .kr,.hl .kt,.hl .kc,.hl .kp,.hl .ow{color:#ffffff;font-weight:600}
+.hl .s,.hl .s1,.hl .s2,.hl .sb,.hl .sc,.hl .sd,.hl .se,.hl .sh,.hl .si,.hl .sx,.hl .sr,.hl .ss,.hl .dl,.hl .sa{color:#86efac}
+.hl .m,.hl .mi,.hl .mf,.hl .mh,.hl .mo,.hl .il{color:#fcd34d}
+.hl .nf,.hl .fm,.hl .nc,.hl .nn{color:#e5e5e5;font-weight:500}
+.hl .nb,.hl .bp,.hl .nd,.hl .na,.hl .nt{color:#bdbdbd}
+.hl .o,.hl .p{color:#9a9a9a}
+.hl .gd{color:#fca5a5}.hl .gi{color:#86efac}
+.hl{color:#d4d4d4}
+:root[data-theme="light"] .hl{color:#262626}
+:root[data-theme="light"] .hl .c,:root[data-theme="light"] .hl .c1,:root[data-theme="light"] .hl .cm,:root[data-theme="light"] .hl .ch,:root[data-theme="light"] .hl .cs,:root[data-theme="light"] .hl .cp,:root[data-theme="light"] .hl .cpf{color:#8a8a8a}
+:root[data-theme="light"] .hl .k,:root[data-theme="light"] .hl .kd,:root[data-theme="light"] .hl .kn,:root[data-theme="light"] .hl .kr,:root[data-theme="light"] .hl .kt,:root[data-theme="light"] .hl .kc,:root[data-theme="light"] .hl .kp,:root[data-theme="light"] .hl .ow{color:#000}
+:root[data-theme="light"] .hl .s,:root[data-theme="light"] .hl .s1,:root[data-theme="light"] .hl .s2,:root[data-theme="light"] .hl .sb,:root[data-theme="light"] .hl .sc,:root[data-theme="light"] .hl .sd,:root[data-theme="light"] .hl .se,:root[data-theme="light"] .hl .sh,:root[data-theme="light"] .hl .si,:root[data-theme="light"] .hl .sx,:root[data-theme="light"] .hl .sr,:root[data-theme="light"] .hl .ss,:root[data-theme="light"] .hl .dl,:root[data-theme="light"] .hl .sa{color:#15803d}
+:root[data-theme="light"] .hl .m,:root[data-theme="light"] .hl .mi,:root[data-theme="light"] .hl .mf,:root[data-theme="light"] .hl .mh,:root[data-theme="light"] .hl .mo,:root[data-theme="light"] .hl .il{color:#b45309}
+:root[data-theme="light"] .hl .nf,:root[data-theme="light"] .hl .fm,:root[data-theme="light"] .hl .nc,:root[data-theme="light"] .hl .nn{color:#171717}
+:root[data-theme="light"] .hl .nb,:root[data-theme="light"] .hl .bp,:root[data-theme="light"] .hl .nd,:root[data-theme="light"] .hl .na,:root[data-theme="light"] .hl .nt{color:#525252}
+:root[data-theme="light"] .hl .o,:root[data-theme="light"] .hl .p{color:#6b6b6b}
+:root[data-theme="light"] .hl .gd{color:#b91c1c}:root[data-theme="light"] .hl .gi{color:#15803d}
+.nav__right{display:flex;align-items:center;gap:20px}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.theme-toggle:hover{border-color:var(--text-2)}
+.theme-toggle svg{width:15px;height:15px}
+.theme-toggle .i-moon,:root[data-theme="light"] .theme-toggle .i-sun{display:none}
+:root[data-theme="light"] .theme-toggle .i-moon{display:block}
+@media (max-width:960px){.wrap{grid-template-columns:1fr;gap:0}.toc{display:none}article h1.title{font-size:30px}.nav__links a.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="nav__brand" href="../index.html"><span class="nav__dot"></span>AI Agent 全栈</a>
+  <div class="nav__right">
+  <nav class="nav__links">
+    <a href="../index.html#progress">课件</a>
+    <a class="hide-sm" href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/ROADMAP.md">路线图</a>
+    <a href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/notes/05-memory/02-chunking-hybrid-rerank.md">在 GitHub 上查看</a>
+  </nav>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换浅色 / 深色" title="切换浅色 / 深色"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+  </div>
+</header>
+<div class="wrap">
+  <aside class="toc"><div class="toc__label">本课目录</div><ul>
+<li><a href="#读前说明">读前说明</a></li>
+<li><a href="#1-分块">1. 分块</a></li>
+<li><a href="#2-两种检索各有盲区">2. 两种检索各有盲区</a></li>
+<li><a href="#3-融合">3. 融合</a></li>
+<li><a href="#4-重排">4. 重排</a></li>
+<li><a href="#5-用评测集做决定">5. 用评测集做决定</a></li>
+<li><a href="#6-anthropic-的实验结论">6. Anthropic 的实验结论</a></li>
+<li><a href="#7-postgres-里做混合检索">7. Postgres 里做混合检索</a></li>
+<li><a href="#8-练习代码导读">8. 练习代码导读</a></li>
+<li><a href="#9-常见的坑">9. 常见的坑</a></li>
+<li><a href="#10-练习">10. 练习</a></li>
+<li><a href="#11-自测题">11. 自测题</a></li>
+<li><a href="#12-自测题答案">12. 自测题答案</a></li>
+<li><a href="#13-参考答案">13. 参考答案</a></li>
+<li><a href="#完成标准">完成标准</a></li>
+</ul>
+</aside>
+  <article>
+    <div class="meta">模块 05 · 记忆与检索 · 第 5.2 课</div>
+    <h1 class="title">5.2 分块、混合检索（BM25 + 向量）与 Rerank</h1>
+    <blockquote>
+<p>第 5 部分 · 第 2 课 ｜ 预计 4–5 小时 ｜ 前置：5.1 Embedding 与向量库</p>
+<p>配套练习：<code>projects/31-hybrid/</code>（15 个测试，其中 5 个需要装了 pgvector 的 Postgres）。纯 Go 部分：中英混排分词（编号保持完整、中文切 bigram）、三种分块（固定长度、递归、按 Markdown 标题）、把标题路径拼到块前面、手写 BM25、玩具语义模型、RRF 与两种线性融合、重排，以及一套 24 条带标注的查询，算 Recall@5 和 MRR。Postgres 部分：<code>'simple'</code> 配置不切中文、解析器会拆开带连字符的编号、<code>ts_rank</code> 不看词的稀有程度、一条 SQL 写完 RRF、GIN 索引。</p>
+</blockquote>
+<h2 id="读前说明">读前说明</h2>
+<p>5.1 讲了向量怎么找最近邻。这一课往前一步、往后一步：前面是<strong>文档怎么切成块</strong>，后面是<strong>单靠向量为什么不够，以及怎么把多路结果合并、重新排序</strong>。</p>
+<p>这一课的依据（2026-12-08 查阅）：</p>
+<ul>
+<li>Anthropic《Introducing Contextual Retrieval》（2024-09-19）：embedding 会漏掉精确匹配（举的例子是错误码 TS-999），BM25 能补上；embedding 加 BM25 好过只用 embedding；给每块加上下文、再加重排，收益可以叠加；具体数字见第 6 节。</li>
+<li>Qdrant 文档 Hybrid and Multi-Stage Queries：<code>prefetch</code> 加 <code>rrf</code> / <code>dbsf</code> 融合；RRF 公式和默认 k=2；v1.16 起可设 k，v1.17 起支持带权重的 RRF；不归一化就把稠密分数和 BM25 分数按 alpha 相加不可靠。</li>
+<li>PostgreSQL 19 文档 12.3 Controlling Text Search：<code>ts_rank</code> 按匹配词的出现频率打分，<code>ts_rank_cd</code> 还考虑词之间的距离；两个函数都不用全局信息。</li>
+<li>Cohere Rerank 文档：当前模型 <code>rerank-v5.0-pro</code> / <code>rerank-v5.0-fast</code>，支持 100 多种语言，结构化数据建议转成 YAML 字符串再送进去。</li>
+<li>Voyage Rerankers 文档：重排模型是交叉编码器，查询和文档一起处理，比分别编码的 embedding 准；当前推荐 <code>rerank-3</code> / <code>rerank-3-lite</code>，上下文 32,000 token，一次最多 1,000 篇文档。</li>
+</ul>
+<p>先想几个问题：</p>
+<ul>
+<li>用户搜 <code>E5041</code>，向量检索为什么可能一条都找不到？</li>
+<li>用户搜“长连接一会儿没消息就掉线”，文档里写的是“WebSocket 空闲超过 30 秒就断开”，BM25 为什么找不到？</li>
+<li>BM25 分数是 12.7，余弦相似度是 0.83，怎么合并？</li>
+<li>重排模型更准，为什么不直接拿它检索全部文档？</li>
+</ul>
+<h2 id="1-分块">1. 分块</h2>
+<p>Embedding 模型有输入上限（5.1 课：OpenAI 和 Gemini 都是 8192 token），一篇长文档的向量也会把很多主题平均到一起，检索不准。所以要先切成块，以块为单位建索引、检索。Anthropic 那篇文章的说法是“通常不超过几百个 token”。</p>
+<h3 id="11-三种切法">1.1 三种切法</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>切法</th>
+<th>做法</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>固定长度</td>
+<td>每 N 个字符一块，相邻块重叠 M 个</td>
+<td>会切在句子、表格、代码中间</td>
+</tr>
+<tr>
+<td>递归</td>
+<td>先按段落切，太长的段落按句子切，再太长按逗号切，最后才按字符硬切；然后把相邻小段合并到不超过 N</td>
+<td>实现稍复杂，最常用</td>
+</tr>
+<tr>
+<td>按结构</td>
+<td>按 Markdown 标题、HTML 标签、代码的函数分节，每节再递归切</td>
+<td>依赖文档格式</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>TestRecursiveChunksStayUnderSizeAndCutAtBoundaries</code>：同一份运维手册切成不超过 60 个字的块，递归切分的 6 块全部断在分隔符上，固定长度切分有 3 块断在句子中间。练习的 <code>RecursiveChunks</code> 用 <code>strings.SplitAfter</code> 把分隔符留在前一段末尾，所以所有块拼起来就是原文，每块还记着在原文中的偏移（<code>Start</code>/<code>End</code>），以后做引用高亮要用。</p>
+<p><strong>重叠</strong>（overlap）让落在边界上的句子在两块里都有，代价是索引变大、同一段话可能出现两次。递归切分本来就尽量在边界断开，重叠可以小一些。</p>
+<p>块的大小没有通用答案。Anthropic 那篇文章也只是说块的大小、边界、重叠都会影响检索效果。办法是第 5 节的评测：用你自己的查询集比较几种切法。</p>
+<h3 id="12-块丢了上下文">1.2 块丢了上下文</h3>
+<p>切出来的块经常离开上下文就看不懂。Anthropic 的例子：一块写着“公司收入比上一季度增长 3%”，单看这块不知道是哪家公司、哪个季度。</p>
+<p>练习里的例子（<code>TestContextualizedChunksAreFindableByHeadingWords</code>）：</p>
+<div class="hl"><pre><span></span><code># 网关
+## WebSocket 保活
+空闲超过 30 秒没有任何帧就断开。客户端每 20 秒发一次 ping。
+</code></pre></div>
+
+<p>这一块正文里既没有“WebSocket”也没有“保活”，搜“WebSocket 保活”时，只索引正文的 BM25 一条都找不到。把标题路径拼到块前面再建索引（<code>Chunk.Contextualize()</code>，得到“运维手册 &gt; 网关 &gt; WebSocket 保活”加正文），它就排第一。</p>
+<p>这是 <strong>Contextual Retrieval</strong> 最便宜的版本。Anthropic 的做法是：把整篇文档和这一块交给 Claude，让它为这一块写一段 50–100 token 的说明，拼到块前面，embedding 和 BM25 两个索引都用拼接后的文本。文档用 prompt caching 缓存，按他们的估算，一次性生成成本约每百万文档 token 1.02 美元。他们也说试过给每块加整篇文档的通用摘要，收益很小。</p>
+<h2 id="2-两种检索各有盲区">2. 两种检索各有盲区</h2>
+<h3 id="21-bm25">2.1 BM25</h3>
+<p>BM25 是 TF-IDF 的改进版，练习的 <code>BM25</code> 照公式实现：</p>
+<div class="hl"><pre><span></span><code>score(D, Q) = Σ IDF(q) · tf·(k1+1) / (tf + k1·(1 − b + b·|D|/avgdl))
+IDF(q)      = ln((N − n + 0.5)/(n + 0.5) + 1)
+</code></pre></div>
+
+<p>三个要点（<code>TestBM25RareTermsSaturationAndLength</code>）：</p>
+<ul>
+<li><strong>稀有词权重高</strong>：只在 1 篇文档里出现的 <code>e9999</code>，IDF 是 21 篇都有的“超时”的 5 倍以上。查“超时 e9999”，含 <code>e9999</code> 的文档排第一。</li>
+<li><strong>词频饱和</strong>：同一个词出现 10 次，分数不到出现 1 次的 2.5 倍（k1 控制，默认 1.2）。</li>
+<li><strong>长度惩罚</strong>：长文档里词更多，按 <code>|D|/avgdl</code> 打折（b 控制，默认 0.75）。</li>
+</ul>
+<p><strong>中文要先切词。</strong> BM25 以词为单位，中文没有空格。练习的 <code>Tokenize</code> 把连续汉字切成相邻两字的 bigram（“网关超时”→ 网关、关超、超时），ASCII 的字母数字连同中间的 <code>_ . -</code> 保持完整（<code>E5041</code>、<code>proxy.read_timeout</code>、<code>ts-999</code> 都是一个词）。bigram 不需要词典，召回高，但会产生“关超”这种无意义的词。生产中常用词典分词（jieba 等）或者两者都建。</p>
+<h3 id="22-向量">2.2 向量</h3>
+<p>练习没有调用真实的 embedding 模型，而是用一个<strong>玩具语义模型</strong>（<code>ConceptEmbedder</code>）：一张同义词表，“太慢”“卡住”“超时”映射到同一维。它刻意模拟真实 embedding 的两个特点：</p>
+<ul>
+<li>懂近义词：字面不同也能匹配；</li>
+<li>不认识编号：<code>E5041</code>、<code>x509</code> 不在词表里，对向量毫无贡献。</li>
+</ul>
+<p>真实模型强得多，但第二点在真实模型上同样存在，Anthropic 文章举的就是错误码的例子。</p>
+<h3 id="23-实测">2.3 实测</h3>
+<p>语料是 30 篇 Agent 平台运维手册（中文夹着错误码和配置项），24 条带标注的查询分三类：编号类（<code>E5041</code>、<code>statement_timeout</code>）、换说法类（“长连接一会儿没消息就掉线”）、两者都有（“E4011 登录过期”）。<code>TestEachRetrieverHasBlindSpots</code>：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>编号类 Recall@5</th>
+<th>换说法类 Recall@5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BM25</td>
+<td>1.000</td>
+<td>0.500</td>
+</tr>
+<tr>
+<td>向量</td>
+<td>0.625</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table></div>
+<p>纯错误码 <code>E5041</code>，向量检索一个结果都没有；“长连接一会儿没消息就掉线”，BM25 只匹配到“连接”这个 bigram，排在前面的是 Redis 和数据库连接池的文档。</p>
+<p><strong>两者互补</strong>，这就是混合检索的出发点。</p>
+<h2 id="3-融合">3. 融合</h2>
+<p>两路各返回一个排好序的列表，怎么合成一个？</p>
+<h3 id="31-rrf">3.1 RRF</h3>
+<p>Reciprocal Rank Fusion（Cormack 等，2009）只看名次：</p>
+<div class="hl"><pre><span></span><code>score(d) = Σ  w_r / (k + rank_r(d))      rank 从 1 开始
+</code></pre></div>
+
+<p>在两路里都排得靠前的文档分数最高。不用原始分数，所以 BM25（没有上界）和余弦相似度（-1 到 1）可以直接合并。<code>TestRRFMath</code>：一个文档在两路都排第 2，分数 2/62 ≈ 0.0323；另一个只在一路排第 1，分数 1/61 ≈ 0.0164，前者赢。</p>
+<p>k 控制名次之间的差距：k 越大，第 1 名和第 10 名的分数越接近。练习用 60。Qdrant 的公式里 rank 从 0 开始，默认 k=2，v1.16 起可以设置。</p>
+<p><strong>带权重的 RRF</strong>（Qdrant v1.17 起）：给更可靠的那一路更高的权重。Qdrant 文档的建议值得照做：有评测集就把查询分成两半，一半调权重、另一半测；没有评测集就用默认的等权，凭感觉调的权重很难稳定地胜过默认值。练习 2 就做这件事。</p>
+<h3 id="32-线性加权先归一化">3.2 线性加权：先归一化</h3>
+<p>另一种做法是把两路分数加权相加：<code>α·BM25 + (1−α)·余弦</code>。直接相加是错的：BM25 分数可以到十几，余弦不超过 1，结果几乎只剩 BM25。Qdrant 文档专门提醒了这一点，而且两种分数的范围还会随查询变化。</p>
+<p>修正办法是先把每一路在本次结果里缩放到 [0,1]（min-max），再相加。Qdrant 的 DBSF 用均值 ± 3 倍标准差做端点来归一化，思路一样。</p>
+<h3 id="33-实测">3.3 实测</h3>
+<p><code>TestHybridFusionMethods</code>，全部 24 条查询：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>Recall@5</th>
+<th>MRR@5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BM25</td>
+<td>0.833</td>
+<td>0.792</td>
+</tr>
+<tr>
+<td>向量</td>
+<td>0.875</td>
+<td>0.806</td>
+</tr>
+<tr>
+<td>原始分数直接相加（α=0.5）</td>
+<td>0.917</td>
+<td>0.868</td>
+</tr>
+<tr>
+<td>min-max 后相加（α=0.5）</td>
+<td>1.000</td>
+<td>0.938</td>
+</tr>
+<tr>
+<td>RRF（k=60）</td>
+<td>1.000</td>
+<td>0.924</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>任何一种融合都比单路好。</li>
+<li>原始分数直接相加在换说法类查询上只有 0.750 的召回，被 BM25 带偏了。</li>
+<li>在这份数据上 min-max 加权的 MRR 略高于 RRF。Qdrant 文档的结论也是两者没有谁总是更好，要用评测集选。RRF 的好处是不用调 α、不依赖分数分布，是安全的默认值。</li>
+</ul>
+<p><strong>MRR</strong>（Mean Reciprocal Rank）：每条查询取 1/第一个相关结果的名次，再取平均。第一名就对是 1，第二名才对是 0.5。Recall@5 只管“前 5 个里有没有”，MRR 还管“排第几”。给模型的上下文通常只放前几块，所以排序很重要。</p>
+<h2 id="4-重排">4. 重排</h2>
+<h3 id="41-为什么要两阶段">4.1 为什么要两阶段</h3>
+<p>Embedding 模型是<strong>双编码器</strong>：查询和文档各自编码成向量，文档的向量可以提前算好、建索引，查询时只算一次查询向量。快，但查询和文档在编码时互相看不见。</p>
+<p>重排模型是<strong>交叉编码器</strong>（Voyage 文档的说法）：把查询和一篇文档拼在一起送进模型，模型能看到两者之间的细节，打分更准。代价是每个“查询-文档”对都要跑一次模型，没法提前算，只能用在少量候选上。</p>
+<p>所以标准流程是两阶段：先用便宜的检索（BM25 + 向量 + 融合）召回几十到一两百个候选，再用重排模型精排，取前几个给大模型。Anthropic 的实验召回前 150 个，重排后取前 20 个。</p>
+<h3 id="42-实测">4.2 实测</h3>
+<p>练习用 <code>ToyCrossScorer</code> 模拟“同时看查询和文档”：查询里的编号是否原样出现、概念重合度、字面覆盖率，三项相加。它不是真的模型，只为让练习能离线跑。<code>TestRerankFixesTopPositions</code>：</p>
+<ul>
+<li>RRF 取前 20 个候选，重排后取前 5 个：MRR 从 0.924 升到 0.958，Recall@5 保持 1.000。</li>
+<li><strong>重排只能在候选里挑。</strong> 只用向量召回候选再重排，编号类查询的召回率仍然上不去：候选里没有的文档，重排找不回来。所以第一阶段的召回率决定了上限，重排决定前几名的顺序。</li>
+</ul>
+<h3 id="43-真实的重排服务">4.3 真实的重排服务</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>Cohere</th>
+<th>Voyage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>当前模型</td>
+<td><code>rerank-v5.0-pro</code>、<code>rerank-v5.0-fast</code></td>
+<td><code>rerank-3</code>、<code>rerank-3-lite</code></td>
+</tr>
+<tr>
+<td>多语言</td>
+<td>100 多种语言，包括中文</td>
+<td>支持多语言</td>
+</tr>
+<tr>
+<td>限制</td>
+<td>见其 API 文档</td>
+<td>上下文 32,000 token，一次最多 1,000 篇文档，查询最多 8,000 token</td>
+</tr>
+<tr>
+<td>返回</td>
+<td>每篇的 <code>index</code> 和 <code>relevance_score</code></td>
+<td>每篇的 <code>index</code>、<code>relevance_score</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>使用要点：</p>
+<ul>
+<li>重排的延迟和费用随候选数增长。Anthropic 的说法是：重排多一些候选效果更好，少一些更快更省，要在自己的场景里找平衡。</li>
+<li>结构化数据（JSON 记录）Cohere 建议先转成 YAML 字符串。</li>
+<li>重排的分数可以当作“够不够相关”的阈值，低于阈值的块干脆不给模型，比硬塞前 k 个好。阈值同样要在评测集上定。</li>
+<li>也可以用大模型当重排器（让它给候选打分或排序），更灵活，但更慢更贵。</li>
+</ul>
+<h2 id="5-用评测集做决定">5. 用评测集做决定</h2>
+<p>这一课所有“哪个更好”的结论，都来自那 24 条带标注的查询。生产中也应该这样：</p>
+<ol>
+<li>从真实日志里挑几十到几百条查询，人工标出相关的块或文档。<strong>按类型分组</strong>（编号类、换说法类、多跳问题……），总分会掩盖某一类完全失败的情况，本课的 BM25 换说法类只有 0.5 就是例子。</li>
+<li>每改一样东西（块大小、分词方式、融合方法、k、权重、是否重排），都重新跑一遍 Recall@k 和 MRR。</li>
+<li>调参用一半查询，汇报用另一半。</li>
+</ol>
+<p>5.5 课会专门讲检索质量评测。</p>
+<h2 id="6-anthropic-的实验结论">6. Anthropic 的实验结论</h2>
+<p>《Introducing Contextual Retrieval》在代码库、小说、ArXiv 论文、科学论文几个领域上做了实验，指标是 1 − Recall@20（前 20 块里没找到相关内容的比例）。最好的 embedding 配置下：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>做法</th>
+<th>检索失败率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只用 embedding</td>
+<td>5.7%</td>
+</tr>
+<tr>
+<td>加上块上下文（Contextual Embeddings）</td>
+<td>3.7%（降 35%）</td>
+</tr>
+<tr>
+<td>再加上块上下文的 BM25</td>
+<td>2.9%（降 49%）</td>
+</tr>
+<tr>
+<td>再加重排</td>
+<td>1.9%（降 67%）</td>
+</tr>
+</tbody>
+</table></div>
+<p>他们的总结：embedding 加 BM25 好过只用 embedding；给块加上下文提升很大；重排好过不重排；这些收益可以叠加；给模型 20 块比 10 块或 5 块好。另外他们提醒：知识库小于 20 万 token（约 500 页）时，可以直接把整个知识库放进 prompt，配合 prompt caching，不需要 RAG。</p>
+<h2 id="7-postgres-里做混合检索">7. Postgres 里做混合检索</h2>
+<p>pgvector 管向量，Postgres 自带全文检索管关键词，一个数据库就能做混合检索。但有三个坑，练习都测过。</p>
+<h3 id="71-simple-和-english-都不切中文">7.1 <code>'simple'</code> 和 <code>'english'</code> 都不切中文</h3>
+<p><code>TestPGSimpleConfigDoesNotSegmentChinese</code>：</p>
+<div class="hl"><pre><span></span><code>to_tsvector('simple', '网关的 WebSocket 空闲超过 30 秒')
+→ '30' 'websocket' '秒' '空闲超过' '网关的'
+</code></pre></div>
+
+<p>连续的汉字被当成一个词。用这一列查“空闲”，30 篇文档一条都查不到。</p>
+<p>练习的办法：在应用层用 <code>Tokenize</code> 切好 bigram，存到 <code>bigrams</code> 列，再用 <code>to_tsvector('simple', bigrams)</code> 建生成列和 GIN 索引；查询也先切词，再用 <code>|</code> 连起来交给 <code>to_tsquery</code>（<code>plainto_tsquery</code> 是 AND，长一点的问句几乎匹配不到）。另一个办法是装中文分词扩展（zhparser、pg_jieba 等），本课没有测试它们。</p>
+<h3 id="72-解析器会拆开编号">7.2 解析器会拆开编号</h3>
+<p><code>TestPGParserSplitsIdentifiers</code>：</p>
+<div class="hl"><pre><span></span><code>to_tsvector('simple', 'TS-999 proxy.read_timeout gateway_timeout E5041')
+→ '-999' 'e5041' 'gateway' 'proxy.read' 'timeout' 'ts'
+</code></pre></div>
+
+<p><code>TS-999</code> 被拆成 <code>ts</code> 和 <code>-999</code>，<code>gateway_timeout</code> 拆成两个词。纯字母数字的 <code>E5041</code> 保持完整。编号是 BM25 最大的价值所在，被拆开后精确匹配就弱了。应用层先切词能保证编号完整。</p>
+<h3 id="73-ts_rank-不是-bm25">7.3 <code>ts_rank</code> 不是 BM25</h3>
+<p>Postgres 文档写明：两个排序函数都不使用全局信息。也就是没有 IDF，不知道一个词在整个语料里有多稀有。<code>TestPGTsRankIgnoresDocumentFrequency</code> 用和 BM25 测试一样的数据：只出现在 1 篇文档里的 <code>e9999</code> 和出现在 21 篇里的“超时”，<code>ts_rank</code> 给出的分数完全一样（都是 0.0304），“超时”出现 4 次的文档排第一。同样的数据，BM25 把含 <code>e9999</code> 的文档排第一。</p>
+<p>所以在 Postgres 里，全文检索这一路的排序质量不如真正的 BM25（实测全文这一路 MRR 0.781，Go 版 BM25 是 0.792）。要真正的 BM25，可以在应用层算，或者用提供 BM25 的扩展或搜索引擎；Qdrant v1.20 起的全文索引也支持 BM25 打分（5.1 课）。</p>
+<h3 id="74-一条-sql-的-rrf">7.4 一条 SQL 的 RRF</h3>
+<div class="hl"><pre><span></span><code><span class="k">WITH</span><span class="w"> </span><span class="n">ft</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">row_number</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">ts_rank</span><span class="p">(</span><span class="n">tsv_bi</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">r</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">docs</span><span class="p">,</span><span class="w"> </span><span class="n">to_tsquery</span><span class="p">(</span><span class="s1">'simple'</span><span class="p">,</span><span class="w"> </span><span class="err">$</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">tsv_bi</span><span class="w"> </span><span class="o">@@</span><span class="w"> </span><span class="n">q</span>
+<span class="w">  </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">20</span>
+<span class="p">),</span><span class="w"> </span><span class="n">vec</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">row_number</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="err">$</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">r</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">docs</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="err">$</span><span class="mi">2</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">  </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">20</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">COALESCE</span><span class="p">(</span><span class="n">ft</span><span class="p">.</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">vec</span><span class="p">.</span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">id</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COALESCE</span><span class="p">(</span><span class="mi">1</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">60</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ft</span><span class="p">.</span><span class="n">r</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="k">COALESCE</span><span class="p">(</span><span class="mi">1</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">60</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">vec</span><span class="p">.</span><span class="n">r</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">score</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">ft</span><span class="w"> </span><span class="k">FULL</span><span class="w"> </span><span class="k">OUTER</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">vec</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">ft</span><span class="p">.</span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="p">.</span><span class="n">id</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="k">DESC</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+</code></pre></div>
+
+<p><code>FULL OUTER JOIN</code> 保留只在一路出现的文档，<code>COALESCE</code> 让缺席的那一路贡献 0。<code>TestPGHybridSQL</code>：全文这一路 Recall@5 0.833、MRR 0.781，向量 0.875 / 0.806，这条 SQL 1.000 / 0.903。<code>TestPGGinIndexServesFullText</code> 确认全文条件走了 GIN 索引。pgvector README 的混合检索一节也是这个思路：Postgres 全文检索加向量，用 RRF 或交叉编码器合并。</p>
+<h2 id="8-练习代码导读">8. 练习代码导读</h2>
+<p><code>projects/31-hybrid/</code>：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text.go</code></td>
+<td>分词：编号完整、中文 bigram；<code>Identifiers</code>；<code>Bigramize</code></td>
+</tr>
+<tr>
+<td><code>chunk.go</code></td>
+<td>固定长度、递归、按 Markdown 标题分块；<code>Contextualize</code></td>
+</tr>
+<tr>
+<td><code>bm25.go</code></td>
+<td>BM25（k1=1.2，b=0.75）</td>
+</tr>
+<tr>
+<td><code>dense.go</code></td>
+<td>玩具语义模型与精确向量检索</td>
+</tr>
+<tr>
+<td><code>fuse.go</code></td>
+<td>RRF（可加权）、原始分数相加、min-max 后相加</td>
+</tr>
+<tr>
+<td><code>rerank.go</code></td>
+<td><code>Reranker</code> 接口、玩具交叉打分、<code>Rerank</code></td>
+</tr>
+<tr>
+<td><code>eval.go</code></td>
+<td>Recall@k、Reciprocal Rank、按类型分组评测</td>
+</tr>
+<tr>
+<td><code>corpus.go</code></td>
+<td>30 篇运维手册、同义词表、24 条带标注的查询</td>
+</tr>
+<tr>
+<td><code>pg.go</code></td>
+<td>Postgres：bigram 生成列 + GIN、向量列、全文 / 向量 / 一条 SQL 的 RRF</td>
+</tr>
+<tr>
+<td><code>core_test.go</code></td>
+<td>10 个纯 Go 测试</td>
+</tr>
+<tr>
+<td><code>pg_test.go</code></td>
+<td>5 个 Postgres 测试，没有 <code>DATABASE_URL</code> 时跳过</td>
+</tr>
+</tbody>
+</table></div>
+<div class="hl"><pre><span></span><code>cd projects/31-hybrid
+make test
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable make test
+</code></pre></div>
+
+<h2 id="9-常见的坑">9. 常见的坑</h2>
+<ul>
+<li><strong>只用向量检索。</strong> 编号、错误码、配置项、人名、产品型号这类查询会漏。</li>
+<li><strong>只用 BM25。</strong> 换个说法就找不到。</li>
+<li><strong>把 BM25 分数和余弦直接相加。</strong> 先归一化，或者用 RRF。</li>
+<li><strong>中文直接交给 Postgres 的 <code>'simple'</code> 或 <code>'english'</code>。</strong> 整句话变成一个词。</li>
+<li><strong>以为 <code>ts_rank</code> 就是 BM25。</strong> 它没有 IDF。</li>
+<li><strong><code>plainto_tsquery</code> 查长问句。</strong> 它是 AND，几乎什么都匹配不到。</li>
+<li><strong>块太大或太小、没有重叠、切在表格中间。</strong> 用评测集比较。</li>
+<li><strong>块丢了上下文。</strong> 至少拼上标题路径。</li>
+<li><strong>重排候选太少。</strong> 召回阶段漏掉的，重排找不回来。</li>
+<li><strong>同一篇长文档的好几块占满前几名。</strong> 按文档去重（练习 3）。</li>
+<li><strong>只看总分。</strong> 按查询类型分组看。</li>
+</ul>
+<h2 id="10-练习">10. 练习</h2>
+<h3 id="练习-1读懂并跑通必做">练习 1：读懂并跑通（必做）</h3>
+<ul>
+<li><code>make test</code>，纯 Go 的 10 个测试通过；连上 pgvector 后 15 个全部通过。</li>
+<li>找出 BM25 在换说法类里漏掉的 4 条查询，逐条说明原因（看 <code>Tokenize</code> 的输出和文档原文）。</li>
+<li>把 RRF 的 k 分别改成 1、10、60、1000，记录 MRR 的变化并解释。</li>
+<li>把 <code>LinearMinMax</code> 的 α 从 0 到 1 每隔 0.1 跑一遍，画出 MRR 曲线。</li>
+</ul>
+<h3 id="练习-2调-rrf-权重分开调和测必做">练习 2：调 RRF 权重，分开调和测（必做）</h3>
+<ul>
+<li>把 24 条查询按下标奇偶分成两半。</li>
+<li>在前一半上网格搜索向量那一路的权重（BM25 固定为 1，候选值 0.25、0.5、1、2、4），按 MRR 选最好的。</li>
+<li>在后一半上比较这个权重和等权的 MRR。</li>
+<li>结果说明了什么？</li>
+</ul>
+<h3 id="练习-3按文档去重和扩展上下文选做">练习 3：按文档去重和扩展上下文（选做）</h3>
+<ul>
+<li>实现 <code>GroupByDoc</code>：块级结果里每篇文档只留分数最高的一块，最多返回 k 篇文档。</li>
+<li>实现 <code>Expand</code>：返回命中块和它前后各 n 块（同一篇文档内）拼起来的文本。</li>
+<li>写测试：一篇长文档有好几块都提到“超时”，另一篇短文档只有一块，去重后两篇都在前 2 名里。</li>
+</ul>
+<h2 id="11-自测题">11. 自测题</h2>
+<ol>
+<li>为什么要分块？块太大、太小各有什么问题？</li>
+<li>递归分块比固定长度分块好在哪里？</li>
+<li>什么是 Contextual Retrieval？本课最便宜的版本是怎么做的？</li>
+<li>BM25 的 IDF、k1、b 分别解决什么问题？</li>
+<li>为什么向量检索会漏掉 <code>E5041</code> 这种查询？BM25 为什么会漏掉换说法的查询？</li>
+<li>RRF 为什么能直接合并 BM25 和余弦相似度？k 的作用是什么？</li>
+<li>为什么不能把 BM25 分数和余弦相似度直接加权相加？</li>
+<li>MRR 和 Recall@k 各衡量什么？</li>
+<li>双编码器和交叉编码器有什么区别？为什么重排只用在候选上？</li>
+<li>重排能不能弥补召回阶段的遗漏？</li>
+<li>在 Postgres 里做中文全文检索有哪些坑？</li>
+<li><code>ts_rank</code> 和 BM25 有什么区别？</li>
+<li>调融合权重时为什么要把查询分成两半？</li>
+</ol>
+<h2 id="12-自测题答案">12. 自测题答案</h2>
+<ol>
+<li>Embedding 模型有输入上限；一整篇长文档的向量会把很多主题平均掉，检索不准；给大模型的上下文也有限，要放最相关的片段。块太大：主题混杂、浪费上下文；块太小：丢失上下文，一句话离开前后文看不懂。</li>
+<li>递归分块优先在段落、句子边界断开，不会把一句话或一个表格切成两半；固定长度会切在任意位置。</li>
+<li>在建索引之前，给每块拼上一段说明它在整篇文档中位置和背景的文字，embedding 和 BM25 都用拼接后的文本。Anthropic 用 Claude 为每块生成 50–100 token 的说明；本课只拼上标题路径（“运维手册 &gt; 网关 &gt; WebSocket 保活”）。</li>
+<li>IDF 让稀有词权重高、常见词权重低；k1 让词频的收益饱和，一个词重复很多次不会无限加分；b 控制文档长度的惩罚，避免长文档仅仅因为词多而占便宜。</li>
+<li>编号不在 embedding 模型擅长表达的语义里，模型不知道 <code>E5041</code> 和哪篇文档特别相关（练习的玩具模型里它干脆不贡献任何维度）。BM25 只看字面是否重合，用户换了说法、字面没有交集，就匹配不到。</li>
+<li>RRF 只用每路结果中的名次，不用原始分数，所以分数范围不同也没关系。k 越大，各名次之间的分数差越小，排名靠后的结果相对更有分量；k 越小，第一名的优势越大。</li>
+<li>两种分数的范围不同（BM25 没有上界，余弦不超过 1），而且随查询变化，直接相加时大的那一路主导结果。要先归一化（min-max、DBSF），或者改用只看名次的 RRF。</li>
+<li>Recall@k：前 k 个结果里找到了多少相关文档，衡量“有没有找到”；MRR：第一个相关结果名次的倒数的平均，衡量“排得靠不靠前”。</li>
+<li>双编码器分别编码查询和文档，文档向量可以提前算好建索引，快；交叉编码器把查询和文档一起处理，能看到两者之间的细节，更准，但每个“查询-文档”对都要跑一次模型，无法预先计算，只能用在召回之后的少量候选上。</li>
+<li>不能。重排只在候选里重新排序，召回阶段没进候选的文档，重排看不到。所以召回阶段的召回率是上限。</li>
+<li><code>'simple'</code>、<code>'english'</code> 配置不切中文，连续汉字被当成一个词；解析器会把带连字符、下划线的编号拆开；<code>plainto_tsquery</code> 是 AND，长查询几乎匹配不到；<code>ts_rank</code> 没有 IDF。办法：应用层先切词（bigram 或词典分词）存一列再建 tsvector，查询用 OR；或装中文分词扩展。</li>
+<li><code>ts_rank</code> 按匹配词在这篇文档里的出现频率打分（<code>ts_rank_cd</code> 再加上词之间的距离），不使用整个语料的统计信息，没有 IDF；BM25 有 IDF、词频饱和和长度归一化。</li>
+<li>在同一批查询上调参再评估，分数会偏高，看到的是“记住了这批查询”而不是真实效果。用一半调、另一半测，才能知道这个参数在没见过的查询上是否仍然更好。</li>
+</ol>
+<h2 id="13-参考答案">13. 参考答案</h2>
+<h3 id="练习-1">练习 1</h3>
+<ul>
+<li>BM25 在换说法类漏掉的 4 条（以测试输出为准）：“长连接一会儿没消息就掉线”只匹配到“连接”，排在前面的是 d15、d16；“显卡爆了跑不起来”和文档没有任何共同的 bigram；“网站打不开，提示安全连接失败”同样只匹配到“连接”；“请求太多被拒绝了”只匹配到“请求”“拒绝”这类词，排在前面的是 d11（磁盘写满拒绝写入）、d07、d21。原因都是用户的说法和文档的字面没有交集。</li>
+<li>写课时实测：k 取 1、10、60、1000，MRR 都是 0.924，排序完全没变。原因是这里只有两路、每路最多 20 条，相关文档往往在两路里都排第一或第二，k 改变的是分数差距的大小，没有改变先后。路数更多、列表更长、两路排名分歧更大时，k 的影响才明显。这也说明：别花时间调 k，先保证每一路的召回。</li>
+<li>写课时实测（<code>LinearMinMax</code>）：α 在 0.2–0.5 之间 MRR 都是 0.938，α=0.6 起下降，α=1.0（只看 BM25 的归一化分数）时 Recall@5 降到 0.958、MRR 0.862。注意 α=0 并不等于“只用向量”：只在 BM25 结果里出现的文档仍然进入候选，分数都是 0，靠 ID 排序打破平局，指标会被这种偶然的顺序影响。写融合代码时要想清楚“只在一路出现”的文档该怎么算分。</li>
+</ul>
+<h3 id="练习-2">练习 2</h3>
+<p><code>tune.go</code>：</p>
+<div class="hl"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">hybrid</span>
+
+<span class="c1">// TuneRRFWeights 在 train 上网格搜索两路的权重（BM25 权重固定为 1，只搜向量那一路），返回 MRR 最高的那个。</span>
+<span class="c1">// 调参和评估必须用不同的查询，否则分数会虚高（Qdrant 文档的建议：一半调，一半测）。</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">TuneRRFWeights</span><span class="p">(</span><span class="nx">train</span><span class="w"> </span><span class="p">[]</span><span class="nx">Query</span><span class="p">,</span><span class="w"> </span><span class="nx">grid</span><span class="w"> </span><span class="p">[]</span><span class="kt">float64</span><span class="p">,</span><span class="w"> </span><span class="nx">bm</span><span class="w"> </span><span class="o">*</span><span class="nx">BM25</span><span class="p">,</span><span class="w"> </span><span class="nx">dn</span><span class="w"> </span><span class="o">*</span><span class="nx">DenseIndex</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">best</span><span class="w"> </span><span class="kt">float64</span><span class="p">,</span><span class="w"> </span><span class="nx">bestMRR</span><span class="w"> </span><span class="kt">float64</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">w</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">grid</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">m</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">Evaluate</span><span class="p">(</span><span class="nx">train</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">q</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="nx">Hit</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nx">RRF</span><span class="p">([][]</span><span class="nx">Hit</span><span class="p">{</span><span class="nx">bm</span><span class="p">.</span><span class="nx">Search</span><span class="p">(</span><span class="nx">q</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">),</span><span class="w"> </span><span class="nx">dn</span><span class="p">.</span><span class="nx">Search</span><span class="p">(</span><span class="nx">q</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">)},</span><span class="w"> </span><span class="mi">60</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">float64</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">w</span><span class="p">},</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}).</span><span class="nx">MRR</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">m</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">bestMRR</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">best</span><span class="p">,</span><span class="w"> </span><span class="nx">bestMRR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">w</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">best</span><span class="p">,</span><span class="w"> </span><span class="nx">bestMRR</span>
+<span class="p">}</span>
+
+<span class="c1">// Split 按下标奇偶把查询分成两半，保证每类查询两边都有。</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Split</span><span class="p">(</span><span class="nx">qs</span><span class="w"> </span><span class="p">[]</span><span class="nx">Query</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">train</span><span class="p">,</span><span class="w"> </span><span class="nx">val</span><span class="w"> </span><span class="p">[]</span><span class="nx">Query</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">q</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">qs</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">i</span><span class="o">%</span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">train</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">train</span><span class="p">,</span><span class="w"> </span><span class="nx">q</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">val</span><span class="p">,</span><span class="w"> </span><span class="nx">q</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>测试：</p>
+<div class="hl"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">hybrid</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s">"strings"</span>
+<span class="w">    </span><span class="s">"testing"</span>
+<span class="p">)</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestTuneOnTrainEvaluateOnVal</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">bm</span><span class="p">,</span><span class="w"> </span><span class="nx">dn</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">Indexes</span><span class="p">()</span>
+<span class="w">    </span><span class="nx">train</span><span class="p">,</span><span class="w"> </span><span class="nx">val</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">Split</span><span class="p">(</span><span class="nx">Queries</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">grid</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">float64</span><span class="p">{</span><span class="mf">0.25</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">}</span>
+<span class="w">    </span><span class="nx">w</span><span class="p">,</span><span class="w"> </span><span class="nx">trainMRR</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">TuneRRFWeights</span><span class="p">(</span><span class="nx">train</span><span class="p">,</span><span class="w"> </span><span class="nx">grid</span><span class="p">,</span><span class="w"> </span><span class="nx">bm</span><span class="p">,</span><span class="w"> </span><span class="nx">dn</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">eval</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">qs</span><span class="w"> </span><span class="p">[]</span><span class="nx">Query</span><span class="p">,</span><span class="w"> </span><span class="nx">w</span><span class="w"> </span><span class="kt">float64</span><span class="p">)</span><span class="w"> </span><span class="kt">float64</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">Evaluate</span><span class="p">(</span><span class="nx">qs</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">q</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="nx">Hit</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nx">RRF</span><span class="p">([][]</span><span class="nx">Hit</span><span class="p">{</span><span class="nx">bm</span><span class="p">.</span><span class="nx">Search</span><span class="p">(</span><span class="nx">q</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">),</span><span class="w"> </span><span class="nx">dn</span><span class="p">.</span><span class="nx">Search</span><span class="p">(</span><span class="nx">q</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">)},</span><span class="w"> </span><span class="mi">60</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">float64</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">w</span><span class="p">},</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}).</span><span class="nx">MRR</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">t</span><span class="p">.</span><span class="nx">Logf</span><span class="p">(</span><span class="s">"train 上最好的向量权重 %.2f（train MRR %.3f）；val 上 MRR %.3f，等权 val MRR %.3f"</span><span class="p">,</span><span class="w"> </span><span class="nx">w</span><span class="p">,</span><span class="w"> </span><span class="nx">trainMRR</span><span class="p">,</span><span class="w"> </span><span class="nx">eval</span><span class="p">(</span><span class="nx">val</span><span class="p">,</span><span class="w"> </span><span class="nx">w</span><span class="p">),</span><span class="w"> </span><span class="nx">eval</span><span class="p">(</span><span class="nx">val</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">trainMRR</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">eval</span><span class="p">(</span><span class="nx">train</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="s">"tuned weight must not be worse than equal weight on train"</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>写课时的结果：在前一半上最好的向量权重就是 1.00（前一半 MRR 0.944），后一半上 MRR 0.903，和等权完全一样。这说明在这么小的评测集上，调权重没有带来任何收益，默认的等权就是最好的选择。这和 Qdrant 文档的建议一致：没有足够的评测数据，就别手动调权重。评测集变大、两路强弱差别明显时，再用同样的方法重新调。</p>
+<h3 id="练习-3">练习 3</h3>
+<p><code>group.go</code>：</p>
+<div class="hl"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">hybrid</span>
+
+<span class="c1">// GroupByDoc 把块级结果按文档去重：每篇文档只留分数最高的那一块，最多返回 k 篇。</span>
+<span class="c1">// 不去重时，同一篇长文档的好几块会挤满前几名，别的文档被挤出去（Qdrant 的 group_by 解决的是同一个问题）。</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">GroupByDoc</span><span class="p">(</span><span class="nx">hits</span><span class="w"> </span><span class="p">[]</span><span class="nx">Hit</span><span class="p">,</span><span class="w"> </span><span class="nx">docOf</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">chunkID</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="nx">Hit</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">seen</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">{}</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">out</span><span class="w"> </span><span class="p">[]</span><span class="nx">Hit</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">h</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">hits</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="c1">// hits 已按分数从高到低排好</span>
+<span class="w">        </span><span class="nx">d</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">docOf</span><span class="p">(</span><span class="nx">h</span><span class="p">.</span><span class="nx">ID</span><span class="p">)</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">seen</span><span class="p">[</span><span class="nx">d</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">continue</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="nx">seen</span><span class="p">[</span><span class="nx">d</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">        </span><span class="nx">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">out</span><span class="p">,</span><span class="w"> </span><span class="nx">Hit</span><span class="p">{</span><span class="nx">d</span><span class="p">,</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">Score</span><span class="p">})</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">out</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">break</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">out</span>
+<span class="p">}</span>
+
+<span class="c1">// Expand 返回命中块和它前后各 n 块拼起来的文本（同一篇文档内），给模型更完整的上下文：</span>
+<span class="c1">// 用小块检索（准），用大块回答（全）。</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Expand</span><span class="p">(</span><span class="nx">chunks</span><span class="w"> </span><span class="p">[]</span><span class="nx">Chunk</span><span class="p">,</span><span class="w"> </span><span class="nx">hit</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">doc</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">chunks</span><span class="p">[</span><span class="nx">hit</span><span class="p">].</span><span class="nx">DocID</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">out</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nx">hit</span><span class="o">-</span><span class="nx">n</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="nx">chunks</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">hit</span><span class="o">+</span><span class="nx">n</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">chunks</span><span class="p">[</span><span class="nx">i</span><span class="p">].</span><span class="nx">DocID</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">doc</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">out</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">chunks</span><span class="p">[</span><span class="nx">i</span><span class="p">].</span><span class="nx">Text</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">out</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>测试：</p>
+<div class="hl"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">TestGroupByDocAndExpand</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// 两篇文档：长文档 A 的好几块都提到“超时”，短文档 B 只有一块</span>
+<span class="w">    </span><span class="nx">a</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">MarkdownChunks</span><span class="p">(</span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="s">"网关手册"</span><span class="p">,</span><span class="w"> </span><span class="nx">runbook</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">b</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="nx">Chunk</span><span class="p">{{</span><span class="nx">DocID</span><span class="p">:</span><span class="w"> </span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="nx">Index</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nx">Text</span><span class="p">:</span><span class="w"> </span><span class="s">"模型请求超时设为 120 秒，超时后重试一次。"</span><span class="p">}}</span>
+<span class="w">    </span><span class="nx">all</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nb">append</span><span class="p">([]</span><span class="nx">Chunk</span><span class="p">{},</span><span class="w"> </span><span class="nx">a</span><span class="p">...),</span><span class="w"> </span><span class="nx">b</span><span class="p">...)</span>
+<span class="w">    </span><span class="nx">ix</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewBM25</span><span class="p">()</span>
+<span class="w">    </span><span class="nx">doc</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">string</span><span class="p">{}</span>
+<span class="w">    </span><span class="nx">pos</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">int</span><span class="p">{}</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">c</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">all</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">id</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">DocID</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"#"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="kt">string</span><span class="p">(</span><span class="kt">rune</span><span class="p">(</span><span class="sc">'a'</span><span class="o">+</span><span class="nx">c</span><span class="p">.</span><span class="nx">Index</span><span class="p">))</span>
+<span class="w">        </span><span class="nx">ix</span><span class="p">.</span><span class="nx">Add</span><span class="p">(</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">Contextualize</span><span class="p">())</span>
+<span class="w">        </span><span class="nx">doc</span><span class="p">[</span><span class="nx">id</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">DocID</span>
+<span class="w">        </span><span class="nx">pos</span><span class="p">[</span><span class="nx">id</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">i</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">hits</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ix</span><span class="p">.</span><span class="nx">Search</span><span class="p">(</span><span class="s">"超时"</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">grouped</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">GroupByDoc</span><span class="p">(</span><span class="nx">hits</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">id</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">doc</span><span class="p">[</span><span class="nx">id</span><span class="p">]</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">grouped</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">"grouped %v (raw %v)"</span><span class="p">,</span><span class="w"> </span><span class="nx">grouped</span><span class="p">,</span><span class="w"> </span><span class="nx">names</span><span class="p">(</span><span class="nx">hits</span><span class="p">))</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// 找到 WebSocket 那一块，扩展前后各一块</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">pos</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">Contains</span><span class="p">(</span><span class="nx">all</span><span class="p">[</span><span class="nx">i</span><span class="p">].</span><span class="nx">Text</span><span class="p">,</span><span class="w"> </span><span class="s">"每 20 秒"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">ctx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">Expand</span><span class="p">(</span><span class="nx">all</span><span class="p">,</span><span class="w"> </span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">strings</span><span class="p">.</span><span class="nx">Contains</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">all</span><span class="p">[</span><span class="nx">i</span><span class="p">].</span><span class="nx">Text</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">len</span><span class="p">([]</span><span class="kt">rune</span><span class="p">(</span><span class="nx">ctx</span><span class="p">))</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nb">len</span><span class="p">([]</span><span class="kt">rune</span><span class="p">(</span><span class="nx">all</span><span class="p">[</span><span class="nx">i</span><span class="p">].</span><span class="nx">Text</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">"expand %s: %q"</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">ctx</span><span class="p">)</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>要点：结果要先按分数排好，<code>GroupByDoc</code> 才能保证每篇文档留下的是分数最高的那一块。<code>Expand</code> 是“小块检索、大块回答”：小块向量更聚焦、检索更准，给模型时再补上前后文。</p>
+<p>练习 2 和练习 3 的代码在写课时的沙箱里跑通了（连同原有测试共 17 个，<code>-race</code> 通过）。</p>
+<h2 id="完成标准">完成标准</h2>
+<ul>
+<li><code>make test</code> 通过；连上 pgvector 后 15 个测试全部通过。</li>
+<li>能说出三种分块方法的区别，能解释为什么要给块加上下文。</li>
+<li>能手写 BM25，说清 IDF、k1、b 的作用。</li>
+<li>能用具体例子说明 BM25 和向量检索各自的盲区。</li>
+<li>能实现 RRF，解释为什么不能直接相加原始分数。</li>
+<li>能说清双编码器和交叉编码器的区别，以及重排为什么不能弥补召回阶段的遗漏。</li>
+<li>能在 Postgres 里正确处理中文全文检索，知道 <code>ts_rank</code> 没有 IDF。</li>
+<li>能用带标注的查询集、按类型分组的 Recall@k 和 MRR 来做检索方案的选择。</li>
+</ul>
+    <nav class="pager"><a class="prev" href="05-01-embedding-vector-db.html"><span>← 上一课 5.1</span>Embedding 与向量库：pgvector、Qdrant、Milvus</a></nav>
+    <p class="foot">© 2026 duang777 · 课件源文件：<a href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/notes/05-memory/02-chunking-hybrid-rerank.md">notes/05-memory/02-chunking-hybrid-rerank.md</a></p>
+  </article>
+</div>
+<script>
+document.getElementById("theme-toggle").addEventListener("click",function(){var r=document.documentElement,n=r.getAttribute("data-theme")==="light"?"dark":"light";r.setAttribute("data-theme",n);try{localStorage.setItem("x-theme",n)}catch(e){}});
+document.querySelectorAll('article pre').forEach(function(pre){
+  var b=document.createElement('button');b.className='code__copy';b.textContent='复制';
+  b.onclick=function(){navigator.clipboard.writeText(pre.innerText).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制'},1200)})};
+  pre.parentNode.insertBefore(b,pre);
+});
+var links=[].slice.call(document.querySelectorAll('.toc a')),map={};
+links.forEach(function(a){map[decodeURIComponent(a.getAttribute('href').slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&map[e.target.id]){links.forEach(function(l){l.classList.remove('on')});map[e.target.id].classList.add('on')}})},{rootMargin:'-80px 0px -70% 0px'});
+document.querySelectorAll('article h1[id],article h2[id]').forEach(function(h){io.observe(h)});
+</script>
+</body>
+</html>

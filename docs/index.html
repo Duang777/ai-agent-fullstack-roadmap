@@ -263,14 +263,14 @@
         <section class="stats" data-reveal>
           <div class="stat"><span class="stat__fig x-mono">14</span><span class="stat__label">模块</span></div>
           <div class="stat"><span class="stat__fig x-mono">84</span><span class="stat__label">知识点</span></div>
-          <div class="stat"><span class="stat__fig x-mono">Day 25</span><span class="stat__label">今天</span></div>
+          <div class="stat"><span class="stat__fig x-mono">Day 26</span><span class="stat__label">今天</span></div>
           <div class="stat"><span class="stat__fig x-mono">20/84</span><span class="stat__label">已完成</span></div>
         </section>
 
         <section class="section" id="progress" data-nav="进度">
           <div class="head" data-reveal>
             <p class="head__eyebrow x-kicker">当前进度</p>
-            <h2 class="x-h2">00 基础功底、01 LLM 原理与使用、02 工具调用与协议全部完成；03 Agent 架构已完成 3.1–3.3，3.4–3.7 练习进行中，模块 03 课件全部完成；04 框架与 SDK 进行中，4.1 LangGraph、4.2 OpenAI Agents SDK、4.3 Claude Agent SDK、4.4 Go 生态、4.5 TS 生态、4.6 框架取舍已发布，模块 04 课件全部完成；05 记忆与检索开始，5.1 Embedding 与向量库已发布。</h2>
+            <h2 class="x-h2">00 基础功底、01 LLM 原理与使用、02 工具调用与协议全部完成；03 Agent 架构已完成 3.1–3.3，3.4–3.7 练习进行中，模块 03 课件全部完成；04 框架与 SDK 进行中，4.1 LangGraph、4.2 OpenAI Agents SDK、4.3 Claude Agent SDK、4.4 Go 生态、4.5 TS 生态、4.6 框架取舍已发布，模块 04 课件全部完成；05 记忆与检索进行中，5.1 Embedding 与向量库、5.2 分块与混合检索已发布。</h2>
             <p class="head__sub">学完且有笔记或代码产出，才在 ROADMAP 里打勾。</p>
           </div>
           <div class="x-progress" data-reveal>
@@ -867,6 +867,25 @@
                 <dd><span class="chip x-chip x-chip--live">进行中</span></dd>
               </dl>
             </article>
+            <article class="step">
+              <div class="step__intro">
+                <p class="step__num x-step-num">5.2</p>
+                <p class="step__eyebrow">进行中 · 05 记忆与检索</p>
+              </div>
+              <div>
+                <h3>分块、混合检索（BM25 + 向量）与 Rerank</h3>
+                <p class="sub">BM25 找得到错误码、找不到换了说法的问题，向量正好相反；用 24 条带标注的查询比较 RRF、线性融合和重排。再看 Postgres 的三个坑：不切中文、拆开编号、ts_rank 没有 IDF。</p>
+                <div class="links" style="margin-top: 16px">
+                  <a class="x-btn x-btn--primary" href="notes/05-02-chunking-hybrid-rerank.html">在线阅读</a>
+                </div>
+              </div>
+              <dl class="step__panel">
+                <dt>课件</dt>
+                <dd><span class="chip x-chip x-chip--done">已完成</span></dd>
+                <dt>练习</dt>
+                <dd><span class="chip x-chip x-chip--live">进行中</span></dd>
+              </dl>
+            </article>
           </div>
         </section>
 
@@ -877,6 +896,20 @@
           </div>
           <ol class="timeline" data-reveal>
             <li class="is-current">
+              <p class="timeline__when"><span class="x-mono">Day 26 · 2026-12-08</span></p>
+              <div class="timeline__what">
+                <p><strong>混合检索：两路各有盲区，融合之后才完整</strong></p>
+                <ul>
+                  <li>BM25 编号类召回 1.000、换说法类 0.500；向量正好反过来，0.625 / 1.000</li>
+                  <li>RRF 把 24 条查询的 Recall@5 拉到 1.000，原始分数直接相加只有 0.917</li>
+                  <li>重排把 MRR 从 0.924 提到 0.958，但只能在召回的候选里挑</li>
+                  <li>Postgres 的 'simple' 把“空闲超过”当成一个词，ts_rank 不看词有多稀有</li>
+                </ul>
+                <p class="x-think">思考：你的知识库里，用户最常搜的是编号还是问题描述？</p>
+              </div>
+              <p><a class="x-btn x-btn--ghost" href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/logs/2026-12-08.md" target="_blank" rel="noopener">日志</a></p>
+            </li>
+            <li>
               <p class="timeline__when"><span class="x-mono">Day 25 · 2026-12-04</span></p>
               <div class="timeline__what">
                 <p><strong>Embedding 与向量库：近似检索要拿召回率说话</strong></p>

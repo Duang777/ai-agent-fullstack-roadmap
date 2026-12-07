@@ -107,6 +107,7 @@
 | # | 主题 | 核心内容 | 课件 | 练习 | 状态 |
 |---|---|---|---|---|---|
 | 5.1 | Embedding 与向量库：pgvector、Qdrant、Milvus | OpenAI text-embedding-3 与 gemini-embedding-2 的维数、归一化、任务前缀、空间不兼容；三种距离与归一化后排序一致、`<#>` 是负内积；Matryoshka 截断要重新归一化；精确 top-k 与 Recall@k；手写 HNSW（分层、m / ef_construction / ef_search）对照 pgvector 实测召回；过滤后只返回 4 条与 iterative scan、部分索引、分区、多租户；ORDER BY 表达式用不上索引；vector / halfvec 存储与 2,000 维索引上限；int8 与二值量化加精排；零向量不进余弦索引；pgvector、Qdrant、Milvus 取舍 | [课件](notes/05-memory/01-embedding-vector-db.md) | [`30-embedding`](projects/30-embedding) | 📖 学习中 |
+| 5.2 | 分块、混合检索（BM25 + 向量）、Rerank | 固定长度 / 递归 / 按标题分块与偏移；拼标题路径的低成本 Contextual Retrieval；手写 BM25（IDF、k1 饱和、b 长度惩罚）与中文 bigram、编号保持完整；BM25 与向量的盲区实测（编号类 vs 换说法类）；RRF、带权重 RRF、原始分数相加的错误与 min-max；Recall@k 与 MRR；交叉编码器重排与“只能在候选里挑”；Cohere / Voyage 重排；Postgres 不切中文、拆开编号、ts_rank 没有 IDF、一条 SQL 的 RRF；Anthropic 实验结论 | [课件](notes/05-memory/02-chunking-hybrid-rerank.md) | [`31-hybrid`](projects/31-hybrid) | 📖 学习中 |
 
 ### 全部模块
 
@@ -119,7 +120,7 @@
 | A | 02 工具调用与协议 | Function Calling、MCP、A2A、Computer Use、代码沙箱 | `█████` 5/5 |
 | B | 03 Agent 架构 | ReAct、Agent Loop、多智能体、长任务、状态与数据模型、Coding / Deep Research Agent | `███░░░░` 3/7 |
 | B | 04 框架与 SDK | LangGraph、OpenAI / Claude Agent SDK、Eino、Vercel AI SDK、Mastra | `░░░░░░` 0/6（4.1–4.6 学习中） |
-| B | 05 记忆与检索 | 向量库、混合检索、Rerank、GraphRAG、记忆、检索评测 | `░░░░░` 0/5（5.1 学习中） |
+| B | 05 记忆与检索 | 向量库、混合检索、Rerank、GraphRAG、记忆、检索评测 | `░░░░░` 0/5（5.1–5.2 学习中） |
 | C | 06 评测体系 | 测试工程、任务集构造、pass^k、LLM-as-Judge 校准、SWE-bench / τ²-bench、CI 门禁、模型版本迁移、A/B | `░░░░░░░░░` 0/9 |
 | C | 07 可观测性 | OpenTelemetry GenAI、Langfuse、TTFT / P99 / 成本指标、会话回放、SLO | `░░░░░` 0/5 |
 | C | 08 高可用与可靠性 | 超时重试幂等、熔断限流、多供应商容灾、Temporal 断点恢复、后台任务、故障演练 | `░░░░░░░` 0/7 |
@@ -234,6 +235,9 @@ cd projects/29-no-framework && make test
 # 5.1 Embedding 与向量库（pgvector 测试需要 DATABASE_URL，没有就跳过）
 docker run -d -e POSTGRES_PASSWORD=postgres -p 5432:5432 pgvector/pgvector:pg17
 cd projects/30-embedding && DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable make test
+
+# 5.2 分块、混合检索与 Rerank（Postgres 测试同样需要 DATABASE_URL）
+cd projects/31-hybrid && make test
 ```
 
 推荐学习方式：先读课件 → 关掉参考答案自己写练习 → 跑测试 → 再对照参考实现。
