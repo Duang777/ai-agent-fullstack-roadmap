@@ -1,6 +1,7 @@
 package graphrag
 
 import (
+	"math"
 	"sort"
 	"strings"
 )
@@ -176,7 +177,7 @@ func (ix *Index) LocalSearch(question string, hops, budget int) []string {
 		if docDist[a] != docDist[b] {
 			return docDist[a] < docDist[b]
 		}
-		if score[a] != score[b] {
+		if math.Abs(score[a]-score[b]) > 1e-9 {
 			return score[a] > score[b]
 		}
 		return a < b

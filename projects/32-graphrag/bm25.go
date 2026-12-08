@@ -11,8 +11,10 @@ type Hit struct {
 }
 
 func sortHits(hs []Hit) {
+	// 分数相差不到 1e-9 视为同分，按 ID 排。不同 CPU 上浮点运算的舍入可能差最后一位
+	// （例如 arm64 上编译器会用融合乘加），不加容差的话同分文档的先后会随机器变化。
 	sort.SliceStable(hs, func(i, j int) bool {
-		if hs[i].Score != hs[j].Score {
+		if math.Abs(hs[i].Score-hs[j].Score) > 1e-9 {
 			return hs[i].Score > hs[j].Score
 		}
 		return hs[i].ID < hs[j].ID
@@ -67,14 +69,21 @@ func (ix *BM25) IDF(term string) float64 {
 // Search 只返回至少命中一个词的文档：没有任何词重合时 BM25 是 0，不该出现在结果里。
 func (ix *BM25) Search(query string, k int) []Hit {
 	avg := float64(ix.total) / float64(len(ix.ids))
-	qs := map[string]bool{}
+	// 查询词去重后排序：按固定顺序累加浮点数，分数才可复现（map 遍历顺序是随机的，
+	// 加法顺序不同会在最后一位上差一点，同分文档的先后就变了）
+	seen := map[string]bool{}
+	var qs []string
 	for _, t := range Tokenize(query) {
-		qs[t] = true
+		if !seen[t] {
+			seen[t] = true
+			qs = append(qs, t)
+		}
 	}
+	sort.Strings(qs)
 	var hs []Hit
 	for i, tf := range ix.tf {
 		var s float64
-		for q := range qs {
+		for _, q := range qs {
 			f := float64(tf[q])
 			if f == 0 {
 				continue
