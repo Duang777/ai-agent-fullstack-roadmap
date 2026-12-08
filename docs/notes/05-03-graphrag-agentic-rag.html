@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>5.3 GraphRAG 与 Agentic RAG · AI Agent 全栈</title>
+<meta name="description" content="5.3 GraphRAG 与 Agentic RAG。duang777 的 AI Agent 全栈公开学习课件。" />
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("x-theme")==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
+<style>
+:root{
+  --bg:#0a0a0a;--surface:#111;--text:#ededed;--text-2:#a1a1a1;--text-3:rgb(255 255 255/.4);
+  --line:rgb(255 255 255/.1);--line-2:rgb(255 255 255/.06);
+  --body:#d4d4d4;--code-bg:#1a1a1a;--pre-bg:#0f0f0f;--nav-bg:rgb(10 10 10/.8);--sb:#2a2a2a;--sb-h:#3a3a3a;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+:root[data-theme="light"]{--bg:#fff;--surface:#fafafa;--text:#0a0a0a;--text-2:#555;--text-3:rgb(0 0 0/.42);--line:rgb(0 0 0/.1);--line-2:rgb(0 0 0/.06);--body:#333;--code-bg:#f2f2f2;--pre-bg:#fafafa;--nav-bg:rgb(255 255 255/.85);--sb:#d4d4d4;--sb-h:#bdbdbd}
+:root[data-theme="light"]{color-scheme:light}
+.toc{scrollbar-width:none}.toc::-webkit-scrollbar{display:none}
+html{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--sb);border-radius:8px}::-webkit-scrollbar-thumb:hover{background:var(--sb-h)}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.nav{position:sticky;top:0;z-index:10;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:var(--nav-bg);backdrop-filter:blur(12px)}
+.nav__brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:14px;font-weight:500}
+.nav__dot{width:10px;height:10px;border-radius:3px;background:var(--text)}
+.nav__links{display:flex;gap:20px;font-size:14px;color:var(--text-2)}
+.nav__links a{text-decoration:none}.nav__links a:hover{color:var(--text)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px}
+.toc{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding:40px 0 40px;font-size:13px;line-height:1.6}
+.toc__label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--text-3);text-transform:uppercase;margin-bottom:12px}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc a{display:block;padding:4px 0 4px 12px;border-left:1px solid var(--line);color:var(--text-2);text-decoration:none}
+.toc a:hover,.toc a.on{color:var(--text);border-left-color:var(--text)}
+.toc ul ul a{padding-left:24px;font-size:12.5px;color:var(--text-3)}
+.toc ul ul a:hover,.toc ul ul a.on{color:var(--text)}
+article{min-width:0;max-width:760px;padding:48px 0 96px}
+.meta{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--text-3);margin-bottom:16px}
+article h1.title{font-size:40px;line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 24px}
+article h1{font-size:28px;line-height:1.3;letter-spacing:-.01em;font-weight:600;margin:72px 0 20px;padding-top:32px;border-top:1px solid var(--line)}
+article h2{font-size:22px;line-height:1.4;font-weight:600;margin:48px 0 16px}
+article h3{font-size:18px;font-weight:600;margin:36px 0 12px}
+article h4{font-size:16px;font-weight:600;margin:28px 0 8px}
+article p{margin:0 0 18px;color:var(--body)}
+article strong{color:var(--text);font-weight:600}
+article ul,article ol{padding-left:22px;margin:0 0 18px;color:var(--body)}
+article li{margin:4px 0}
+article a{text-decoration:underline;text-decoration-color:var(--text-3);text-underline-offset:3px}
+article a:hover{text-decoration-color:var(--text)}
+article hr{border:0;border-top:1px solid var(--line);margin:48px 0}
+article blockquote{margin:0 0 20px;padding:12px 18px;border-left:2px solid var(--text-2);background:var(--surface);border-radius:0 8px 8px 0;color:var(--text-2)}
+article blockquote p{margin:6px 0;color:var(--text-2)}
+article code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--line-2);border-radius:5px;padding:1px 6px}
+article pre{position:relative;margin:0 0 22px;padding:16px 18px;background:var(--pre-bg);border:1px solid var(--line);border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.65}
+article pre code{background:none;border:0;padding:0;font-size:inherit}
+.code{position:relative}
+.code__lang{position:absolute;top:8px;right:46px;font-family:var(--mono);font-size:11px;color:var(--text-3);z-index:1}
+.code__copy{position:absolute;top:6px;right:8px;z-index:1;font:11px var(--mono);color:var(--text-2);background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:2px 7px;cursor:pointer}
+.code__copy:hover{color:var(--text)}
+.tbl{overflow-x:auto;margin:0 0 22px;border:1px solid var(--line);border-radius:10px}
+article table{border-collapse:collapse;width:100%;font-size:14px}
+article th,article td{padding:10px 14px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top}
+article th{font-weight:600;background:var(--surface);color:var(--text)}
+article tr:last-child td{border-bottom:0}
+article details{margin:0 0 18px;border:1px solid var(--line);border-radius:10px;padding:10px 16px;background:var(--surface)}
+article summary{cursor:pointer;font-weight:500}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:72px;padding-top:32px;border-top:1px solid var(--line)}
+.pager a{display:block;padding:16px 18px;border:1px solid var(--line);border-radius:10px;text-decoration:none}
+.pager a:hover{border-color:var(--text-2)}
+.pager span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--text-3)}
+.pager .next{text-align:right;grid-column:2}
+.foot{margin-top:40px;font-size:13px;color:var(--text-3)}
+/* 代码高亮：黑白灰为主 */
+.hl .c,.hl .c1,.hl .cm,.hl .ch,.hl .cs,.hl .cp,.hl .cpf{color:#6b6b6b;font-style:italic}
+.hl .k,.hl .kd,.hl .kn,.hl .kr,.hl .kt,.hl .kc,.hl .kp,.hl .ow{color:#ffffff;font-weight:600}
+.hl .s,.hl .s1,.hl .s2,.hl .sb,.hl .sc,.hl .sd,.hl .se,.hl .sh,.hl .si,.hl .sx,.hl .sr,.hl .ss,.hl .dl,.hl .sa{color:#86efac}
+.hl .m,.hl .mi,.hl .mf,.hl .mh,.hl .mo,.hl .il{color:#fcd34d}
+.hl .nf,.hl .fm,.hl .nc,.hl .nn{color:#e5e5e5;font-weight:500}
+.hl .nb,.hl .bp,.hl .nd,.hl .na,.hl .nt{color:#bdbdbd}
+.hl .o,.hl .p{color:#9a9a9a}
+.hl .gd{color:#fca5a5}.hl .gi{color:#86efac}
+.hl{color:#d4d4d4}
+:root[data-theme="light"] .hl{color:#262626}
+:root[data-theme="light"] .hl .c,:root[data-theme="light"] .hl .c1,:root[data-theme="light"] .hl .cm,:root[data-theme="light"] .hl .ch,:root[data-theme="light"] .hl .cs,:root[data-theme="light"] .hl .cp,:root[data-theme="light"] .hl .cpf{color:#8a8a8a}
+:root[data-theme="light"] .hl .k,:root[data-theme="light"] .hl .kd,:root[data-theme="light"] .hl .kn,:root[data-theme="light"] .hl .kr,:root[data-theme="light"] .hl .kt,:root[data-theme="light"] .hl .kc,:root[data-theme="light"] .hl .kp,:root[data-theme="light"] .hl .ow{color:#000}
+:root[data-theme="light"] .hl .s,:root[data-theme="light"] .hl .s1,:root[data-theme="light"] .hl .s2,:root[data-theme="light"] .hl .sb,:root[data-theme="light"] .hl .sc,:root[data-theme="light"] .hl .sd,:root[data-theme="light"] .hl .se,:root[data-theme="light"] .hl .sh,:root[data-theme="light"] .hl .si,:root[data-theme="light"] .hl .sx,:root[data-theme="light"] .hl .sr,:root[data-theme="light"] .hl .ss,:root[data-theme="light"] .hl .dl,:root[data-theme="light"] .hl .sa{color:#15803d}
+:root[data-theme="light"] .hl .m,:root[data-theme="light"] .hl .mi,:root[data-theme="light"] .hl .mf,:root[data-theme="light"] .hl .mh,:root[data-theme="light"] .hl .mo,:root[data-theme="light"] .hl .il{color:#b45309}
+:root[data-theme="light"] .hl .nf,:root[data-theme="light"] .hl .fm,:root[data-theme="light"] .hl .nc,:root[data-theme="light"] .hl .nn{color:#171717}
+:root[data-theme="light"] .hl .nb,:root[data-theme="light"] .hl .bp,:root[data-theme="light"] .hl .nd,:root[data-theme="light"] .hl .na,:root[data-theme="light"] .hl .nt{color:#525252}
+:root[data-theme="light"] .hl .o,:root[data-theme="light"] .hl .p{color:#6b6b6b}
+:root[data-theme="light"] .hl .gd{color:#b91c1c}:root[data-theme="light"] .hl .gi{color:#15803d}
+.nav__right{display:flex;align-items:center;gap:20px}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.theme-toggle:hover{border-color:var(--text-2)}
+.theme-toggle svg{width:15px;height:15px}
+.theme-toggle .i-moon,:root[data-theme="light"] .theme-toggle .i-sun{display:none}
+:root[data-theme="light"] .theme-toggle .i-moon{display:block}
+@media (max-width:960px){.wrap{grid-template-columns:1fr;gap:0}.toc{display:none}article h1.title{font-size:30px}.nav__links a.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="nav__brand" href="../index.html"><span class="nav__dot"></span>AI Agent 全栈</a>
+  <div class="nav__right">
+  <nav class="nav__links">
+    <a href="../index.html#progress">课件</a>
+    <a class="hide-sm" href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/ROADMAP.md">路线图</a>
+    <a href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/notes/05-memory/03-graphrag-agentic-rag.md">在 GitHub 上查看</a>
+  </nav>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换浅色 / 深色" title="切换浅色 / 深色"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+  </div>
+</header>
+<div class="wrap">
+  <aside class="toc"><div class="toc__label">本课目录</div><ul>
+<li><a href="#读前说明">读前说明</a></li>
+<li><a href="#1-普通-rag-答不好的两类问题">1. 普通 RAG 答不好的两类问题</a></li>
+<li><a href="#2-graphrag-的索引">2. GraphRAG 的索引</a></li>
+<li><a href="#3-graphrag-的查询">3. GraphRAG 的查询</a></li>
+<li><a href="#4-agentic-rag">4. Agentic RAG</a></li>
+<li><a href="#5-怎么选">5. 怎么选</a></li>
+<li><a href="#6-练习代码导读">6. 练习代码导读</a></li>
+<li><a href="#7-常见的坑">7. 常见的坑</a></li>
+<li><a href="#8-练习">8. 练习</a></li>
+<li><a href="#9-自测题">9. 自测题</a></li>
+<li><a href="#10-自测题答案">10. 自测题答案</a></li>
+<li><a href="#11-参考答案">11. 参考答案</a></li>
+<li><a href="#完成标准">完成标准</a></li>
+</ul>
+</aside>
+  <article>
+    <div class="meta">模块 05 · 记忆与检索 · 第 5.3 课</div>
+    <h1 class="title">5.3 GraphRAG 与 Agentic RAG</h1>
+    <blockquote>
+<p>第 5 部分 · 第 3 课 ｜ 预计 4–5 小时 ｜ 前置：5.2 分块、混合检索与 Rerank</p>
+<p>配套练习：<code>projects/32-graphrag/</code>（11 个测试，纯 Go 标准库，不需要数据库和 API key）。内容包括：从文本建实体图（关系带出处）、手写 Louvain 层次社区发现与模块度、Global search（社区报告的 map-reduce）、Local search（从问题里的实体出发沿图扩展）、一个把检索当工具的多轮检索 Agent（问题分解、查询改写、证据链判断、预算与防重复）。还有一套多跳问题和一道全局问题，用来比较一次检索、图检索和 Agent 的效果。</p>
+</blockquote>
+<h2 id="读前说明">读前说明</h2>
+<p>5.1、5.2 讲的检索都是“一个问题、检索一次、拿前 k 块”。这一课讲它答不好的两类问题，以及两种应对办法：</p>
+<ul>
+<li><strong>全局问题</strong>：“这个知识库主要讲了什么？”“有哪些团队，各自负责什么？”答案分散在整个语料里，没有哪几块和问题特别相似。</li>
+<li><strong>多跳问题</strong>：“E5041 报错了，该找谁？”要先查到 E5041 是网关的错误，再查网关归哪个组，再查这个组的负责人是谁。三条事实在三篇文档里，第二、三篇和问题的字面几乎没有关系。</li>
+</ul>
+<p>办法一是 <strong>GraphRAG</strong>：建索引时先把语料整理成实体图和社区摘要，查询时利用这些结构。办法二是 <strong>Agentic RAG</strong>：把检索做成工具，让 Agent 自己决定查什么、查几次、什么时候停。</p>
+<p>这一课的依据（2026-12-09 查阅）：</p>
+<ul>
+<li>Edge 等《From Local to Global: A Graph RAG Approach to Query-Focused Summarization》（arXiv 2404.16130，v2 2025-02-19）。</li>
+<li>微软 GraphRAG 文档（microsoft.github.io/graphrag）：Welcome、Global Search、Local Search 三页。</li>
+<li>PyPI 上的 <code>graphrag</code>：最新版本 3.3.0，2026-10-08 发布。README 开头写着：这是一个研究项目，自 2024 年 7 月首次发布以来前沿模型的能力变化很大，项目目前<strong>基本处于维护模式</strong>，不再接受新的 PR、不再加新功能，只修 bug 和更新依赖。README 还提醒建索引可能很贵，建议从小数据开始。</li>
+<li>3.7 课（Deep Research）里 Anthropic 多智能体研究系统的设计，和 2.1 课的 function calling。</li>
+</ul>
+<p>先想几个问题：</p>
+<ul>
+<li>为什么“有哪些团队”这种问题，向量检索拿前 4 块，很可能只覆盖一个团队？</li>
+<li>为什么把 k 调大，多跳问题的答案“出现在上下文里”了，但模型还是可能答错？</li>
+<li>一个多轮检索的 Agent，什么时候该停？停早了、停晚了分别会怎样？</li>
+</ul>
+<h2 id="1-普通-rag-答不好的两类问题">1. 普通 RAG 答不好的两类问题</h2>
+<p>GraphRAG 文档把普通 RAG（他们叫 Baseline RAG，即向量相似度检索）的问题总结成两条：</p>
+<ul>
+<li><strong>串不起来</strong>：回答需要通过共同的属性把分散的信息连起来、得出新的结论时，表现很差。</li>
+<li><strong>看不到全局</strong>：要对大量数据（甚至单篇很长的文档）做整体理解、总结概括时，表现很差。</li>
+</ul>
+<p>论文的说法更直接：针对整个语料的全局问题（例如“数据集里的主要主题是什么？”）本质上是<strong>面向查询的摘要</strong>（query-focused summarization），而不是检索任务。</p>
+<p>练习的语料是一家虚构公司 Agent 平台的内部知识库，26 篇短文档：四个组（平台组、数据组、模型组、运维组）各自负责哪些服务、负责人是谁、各个错误码是哪个服务的、服务之间怎么调用。另有 3 篇“负责人每周参加值班交接会”这类和很多问题字面相近、但没有具体信息的文档。</p>
+<p><code>TestSingleShotRetrievalBreaksTheChain</code> 用 5.2 课的 BM25 对 7 道多跳问题各检索一次：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>必需文档召回</th>
+<th>上下文里有正确答案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一次检索，k=3</td>
+<td>0.381</td>
+<td>3/7</td>
+</tr>
+<tr>
+<td>一次检索，k=6</td>
+<td>0.810</td>
+<td>7/7</td>
+</tr>
+</tbody>
+</table></div>
+<p>k=6 时 7 道题的正确答案都“在”上下文里，看起来不错。但看 E5041 这题的上下文：<code>[d1 m1 o1 p2 p3 n3]</code>，里面有 4 个组的负责人。问题里“负责人是谁”这几个字和“数据组负责人是陈默”“模型组负责人是许诺”字面很像，把四个负责人全拉了进来，偏偏缺了“网关由平台组负责”这一环（p1）。模型拿到这样的上下文，只能猜。<strong>答案出现在上下文里不等于能答对</strong>，链条完整才行。</p>
+<h2 id="2-graphrag-的索引">2. GraphRAG 的索引</h2>
+<p>文档里的索引流程：</p>
+<ol>
+<li>把语料切成<strong>文本单元</strong>（TextUnit），作为后续分析的单位，也用于输出时给出细粒度的引用。</li>
+<li>从文本单元里抽取所有<strong>实体、关系和关键断言</strong>（claims）。</li>
+<li>用 <strong>Leiden</strong> 算法对图做<strong>层次聚类</strong>。</li>
+<li><strong>自底向上</strong>为每个社区及其成员生成<strong>摘要</strong>（社区报告）。</li>
+</ol>
+<p>论文的概括：用 LLM 分两步建图索引，先从源文档得到实体知识图，再为每组关系紧密的实体预先生成社区摘要。</p>
+<h3 id="21-实体和关系">2.1 实体和关系</h3>
+<p>GraphRAG 用 LLM 抽取实体和关系，还会给每个实体、每条关系写一段描述。练习用一张固定的实体表代替 LLM，让结果确定、可测（<code>ExtractEntities</code>，按名字从长到短匹配，避免“推理服务”被拆坏）。同一句里出现的实体两两连边，边的权重是共现次数，<strong>每条边记着出处</strong>（<code>Edge.Docs</code>）。</p>
+<p><code>TestGraphEdgesCarrySources</code>：28 个实体、41 条关系。“网关—平台组”这条边的出处是 p1，“E5041—网关”的出处是 p3。那 3 篇泛泛而谈的文档里没有实体，不进图。图本身就过滤掉了一部分字面相近的噪声。</p>
+<h3 id="22-社区发现">2.2 社区发现</h3>
+<p><strong>模块度</strong>（modularity）衡量一个划分好不好：</p>
+<div class="hl"><pre><span></span><code>Q = Σ_c [ L_c / m − (D_c / 2m)² ]
+</code></pre></div>
+
+<p>L_c 是社区 c 内部的边权之和，D_c 是社区内节点的度之和，m 是总边权。社区内部连得越紧、社区之间连得越少，Q 越大。全部放进一个社区时 Q=0，每个节点各自成一个社区时 Q 为负（<code>TestModularityBounds</code>）。</p>
+<p>练习的 <code>Louvain</code> 实现了 Louvain 算法：</p>
+<ol>
+<li><strong>局部移动</strong>：每个节点先自成一个社区，反复把节点移到能让模块度增加最多的邻居社区，直到没有节点再移动。</li>
+<li><strong>聚合</strong>：把每个社区缩成一个超级节点，社区内部的边变成自环，在新图上重复第 1 步。</li>
+</ol>
+<p>每聚合一次就得到更粗的一层。GraphRAG 用的 Leiden 算法是 Louvain 的改进版，保证每个社区内部是连通的，同样产出层次结构。</p>
+<p><code>TestLouvainFindsTeams</code>：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>层</th>
+<th>社区数</th>
+<th>模块度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 0 层</td>
+<td>10</td>
+<td>0.463</td>
+</tr>
+<tr>
+<td>第 1 层</td>
+<td>4</td>
+<td>0.624</td>
+</tr>
+</tbody>
+</table></div>
+<p>第 1 层的 4 个社区基本就是 4 个组：</p>
+<div class="hl"><pre><span></span><code>社区 0：E4011 E5041 发布系统 周舟 平台组 林岚 网关 鉴权服务
+社区 1：E5070 Postgres pgvector 向量库 宋雨 数据组 计费服务 陈默
+社区 2：E7310 vLLM 唐果 推理服务 模型组 许诺 调度器
+社区 3：Prometheus 何川 告警系统 白露 运维组
+</code></pre></div>
+
+<p>注意<strong>发布系统</strong>：它由运维组维护，却被分到了平台组那边。因为语料里发布系统和网关、推理服务一起出现（“发布系统负责网关和推理服务的上线”），和运维组只有一处共现。社区发现只看连接结构，不懂“归属”的含义。真实的 GraphRAG 由 LLM 写社区报告，这类偏差会带进报告里。</p>
+<h3 id="23-社区报告">2.3 社区报告</h3>
+<p>GraphRAG 用 LLM 为每个社区写报告（标题、摘要、要点、重要性）。练习的 <code>Reports</code> 不调用模型：标题取社区里度最高的实体，要点直接用社区内部关系的出处原文。</p>
+<p>建索引的成本主要在这里：抽取要对每个文本单元调用一次 LLM，社区报告要对每个社区、每一层都调用。GraphRAG 的 README 明确提醒建索引可能很贵。</p>
+<h2 id="3-graphrag-的查询">3. GraphRAG 的查询</h2>
+<p>文档列了四种查询方式：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>适合的问题</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Global Search</td>
+<td>关于整个语料的整体问题</td>
+<td>用社区报告做 map-reduce</td>
+</tr>
+<tr>
+<td>Local Search</td>
+<td>关于具体实体的问题</td>
+<td>从相关实体出发，扩展到邻居和相关内容</td>
+</tr>
+<tr>
+<td>DRIFT Search</td>
+<td>关于具体实体，但需要更多背景</td>
+<td>Local Search 再加上社区信息</td>
+</tr>
+<tr>
+<td>Basic Search</td>
+<td>普通 RAG 就能回答的问题</td>
+<td>标准的向量 top-k 检索</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="31-global-search">3.1 Global Search</h3>
+<p>文档的描述：取社区层次中<strong>某一层</strong>的社区报告作为上下文，以 map-reduce 的方式回答。</p>
+<ul>
+<li><strong>map</strong>：社区报告按预设大小切块，每块各自生成一个中间回答，里面是若干要点，每个要点带一个表示重要性的数字评分。</li>
+<li><strong>reduce</strong>：从所有中间回答里筛出最重要的要点，汇总成上下文，生成最终回答。</li>
+</ul>
+<p>文档还说：选哪一层影响很大。低层的报告更细，回答更全面，但报告数量多，耗时和 LLM 调用也更多。</p>
+<p>练习的 <code>GlobalSearch</code>：每个社区先给出最多 <code>perCommunity</code> 个要点（<code>OverlapRater</code> 打分：要点和问题共有的词数），再统一排序取前 <code>budget</code> 个。<code>TestGlobalSearchCoversAllThemes</code>，问“这个平台有哪些团队，各自负责什么？”，同样只给 4 篇：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>选出的文档</th>
+<th>覆盖的团队</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>普通检索（BM25 前 4）</td>
+<td>p2 p4 p1 n3</td>
+<td>1/4</td>
+</tr>
+<tr>
+<td>Global，第 0 层</td>
+<td>p2 d1 d4 m1</td>
+<td>3/4</td>
+</tr>
+<tr>
+<td>Global，第 1 层</td>
+<td>p1 d1 m1 o1</td>
+<td>4/4</td>
+</tr>
+</tbody>
+</table></div>
+<p>普通检索的前 4 篇全来自平台组，因为“负责”这个词在平台组的文档里出现得多。Global search 让<strong>每个社区先发言、再统一筛选</strong>，所以能覆盖全局。第 0 层有 10 个社区，预算 4 篇不够每个社区都进入最终上下文；第 1 层正好 4 个社区，一个团队一篇。</p>
+<h3 id="32-local-search">3.2 Local Search</h3>
+<p>文档的描述：找出知识图里和用户输入语义相关的实体，以这些实体为入口，取出相连的实体、关系、断言和社区报告，以及和这些实体关联的原始文本块；再排序、过滤，塞进一个预设大小的上下文窗口。</p>
+<p>练习的 <code>LocalSearch</code> 简化成：找出问题里的实体，沿图走 hops 步，收集走过的边的出处，按“离种子实体几步”和 BM25 分数排序，取前 budget 篇。<code>TestLocalSearchWalksTheGraph</code>（hops=3）：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>预算</th>
+<th>必需文档召回</th>
+<th>含答案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 篇</td>
+<td>0.905</td>
+<td>5/7</td>
+</tr>
+<tr>
+<td>6 篇</td>
+<td>0.952</td>
+<td>6/7</td>
+</tr>
+<tr>
+<td>8 篇</td>
+<td>1.000</td>
+<td>7/7</td>
+</tr>
+</tbody>
+</table></div>
+<p>图把“E5041 → 网关 → 平台组 → 林岚”这条链直接连起来了，一次检索就能拿到。代价是邻居会越扩越多：网关还连着鉴权服务、计费服务、发布系统。预算小的时候，离得近但无关的文档会挤掉链条末端的那一篇。</p>
+<h3 id="33-graphrag-的论文结论和现状">3.3 GraphRAG 的论文结论和现状</h3>
+<p>论文在约 100 万 token 规模的数据集上，针对一类全局性的“理解整体”问题做了比较，结论是 GraphRAG 生成的回答在<strong>全面性和多样性</strong>上比传统 RAG 有明显提升。注意它的适用范围：全局问题、大语料。</p>
+<p>现状要看清楚：</p>
+<ul>
+<li>微软的 <code>graphrag</code> 包最新是 3.3.0（2026-10-08），README 说明项目基本处于维护模式，只修 bug 和更新依赖。原因也写了：从 2024 年 7 月首次发布到现在，前沿模型的能力变化很大。</li>
+<li>建索引贵：抽取和社区报告都要大量调用 LLM，语料一更新还要重建受影响的部分。</li>
+<li>5.2 课 Anthropic 的提醒同样适用：知识库小于 20 万 token 时，可以直接整个放进 prompt。</li>
+</ul>
+<p>GraphRAG 留下的思路比这个包更重要：<strong>建索引时先做理解（实体、关系、社区摘要），查询时利用这些结构</strong>。全局问题用预先算好的摘要，实体问题沿关系走。</p>
+<h2 id="4-agentic-rag">4. Agentic RAG</h2>
+<h3 id="41-把检索变成工具">4.1 把检索变成工具</h3>
+<p>普通 RAG 的流程是固定的：问题 → 检索一次 → 拼进 prompt → 生成。Agentic RAG 把检索做成一个工具（2.1 课的 function calling），交给 Agent 的循环（3.2 课）：</p>
+<ul>
+<li><strong>要不要查</strong>：有些问题不需要检索。</li>
+<li><strong>查什么</strong>：把问题分解成子问题、改写查询、换个说法再查。</li>
+<li><strong>查几次</strong>：看完结果，发现缺一环，就再查；够了就停。</li>
+<li><strong>用什么查</strong>：不同的知识库、不同的检索方式（BM25、向量、图、SQL、网页）都可以是不同的工具。</li>
+</ul>
+<p>3.7 课的 Deep Research Agent 就是这个模式放大到网页搜索。</p>
+<h3 id="42-练习的-agent">4.2 练习的 Agent</h3>
+<p><code>Agent.Run</code> 用规则代替 LLM 做决策，方便测试，每一步都对应 LLM 在真实系统里做的事：</p>
+<ol>
+<li><strong>问题分解</strong>（<code>Decompose</code>）：第一轮只查问题里提到的实体，例如只查 <code>E5041</code>。</li>
+<li>检索 K 条，新文档加入上下文。</li>
+<li><strong>判断够不够</strong>（<code>Judge</code>）：够了就停。</li>
+<li><strong>决定下一步查什么</strong>：从新文档里找还没追查过的实体，挑第一个。</li>
+<li><strong>查询改写</strong>（<code>Rewrite</code>）：下一轮查这个实体。</li>
+<li>找不到新实体就停（<code>nothing_new</code>）；最多 <code>MaxCalls</code> 轮（<code>budget</code>）；同样的查询不发第二次。</li>
+</ol>
+<p><code>TestAgentFollowsTheChain</code>（K=3，最多 4 轮）：</p>
+<ul>
+<li>7 道题必需文档召回 1.000，含答案 7/7，平均每题 5.1 篇、2.7 次检索。</li>
+<li>E5041 那题的查询依次是 <code>E5041</code> → <code>网关</code> → <code>平台组</code>，第三轮拿到“平台组负责人是林岚”后停下。</li>
+</ul>
+<p>和前面比：一次检索 k=6 的上下文有 6 篇，但链条不完整；Local search 要 8 篇才能全对；Agent 平均 5.1 篇就把每条链都找全了，代价是多次检索的延迟。</p>
+<h3 id="43-两种典型的失败">4.3 两种典型的失败</h3>
+<p><strong>判断太宽松，停早了</strong>（<code>TestNaiveJudgeStopsOnLookAlikeEvidence</code>）。<code>NaiveJudge</code> 只要上下文里出现人名就认为够了。不做问题分解时，第一轮用整句“E5041 报错了，负责人是谁？”去查，前 3 条是 <code>[d1 m1 o1]</code>，都是别的组的负责人。宽松的判断器看到人名就停，答案是错的。改进后的 <code>ChainJudge</code> 要求某篇文档里同时出现人名和一个已经追查过的实体，也就是证据要连成链。真实系统里这一步是 LLM 判断“这条证据和问题真的有关吗”，3.7 课提到的引用核查也是同一类工作。</p>
+<p><strong>查询改写带偏了链条</strong>（<code>TestAppendRewriteDrifts</code>）。<code>AppendRewrite</code> 把实体接在原问题后面当下一轮查询，看起来更保险：<code>E5041 报错了，负责人是谁？ 网关</code>。结果“负责人是谁”这几个字又把“数据组负责人是陈默”顶了上来，Agent 接着去查数据组，最后链条上“数据组”和“陈默”同时出现，连 <code>ChainJudge</code> 也被骗过了，答案是陈默。只查实体本身（默认的 <code>Rewrite</code>）反而走对了。教训：<strong>每一轮的查询要针对这一跳要找的东西</strong>，不要把原问题里那些会吸引错误文档的词一路带下去。</p>
+<h3 id="44-防失控">4.4 防失控</h3>
+<p>多轮检索的 Agent 必须有上限，和 3.2 课的 Agent 循环一样：</p>
+<ul>
+<li><strong>最大轮数</strong>：<code>MaxCalls</code>，超过就停，<code>TestAgentBudgetAndLoopGuard</code> 测了 <code>MaxCalls=1</code>。</li>
+<li><strong>不重复查询</strong>：同一个查询只发一次；工具每次返回同一篇文档时，第二轮就没有新实体，立刻停。</li>
+<li><strong>记录轨迹</strong>：<code>Trace</code> 记下每一轮的查询、新文档和下一步打算查的实体。出了错能回放，第 6 模块讲评测时会用到。</li>
+</ul>
+<h2 id="5-怎么选">5. 怎么选</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>先试</th>
+<th>再考虑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单点事实（“E5041 是什么错误”）</td>
+<td>5.2 课的混合检索 + 重排</td>
+<td></td>
+</tr>
+<tr>
+<td>多跳（“E5041 该找谁”）</td>
+<td>Agentic RAG（多轮检索）</td>
+<td>实体图 + Local search</td>
+</tr>
+<tr>
+<td>全局概括（“有哪些团队”）</td>
+<td>语料小：整个放进 prompt</td>
+<td>语料大：预先做层次摘要，map-reduce</td>
+</tr>
+<tr>
+<td>混在一起</td>
+<td>先路由（练习 3）</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>几条经验：</p>
+<ul>
+<li>先用 5.5 课的评测方法，把问题按类型分组，看是哪一类答不好，再决定加什么。</li>
+<li>Agentic RAG 不需要重建索引，能复用现有的检索，代价是每题多次检索的延迟和费用。</li>
+<li>图索引的成本在建索引时，查询便宜；语料变化快的场景要算清楚重建的成本。</li>
+<li>社区发现、实体抽取都会出错（本课的“发布系统”就是例子），图索引的质量要单独检查。</li>
+</ul>
+<h2 id="6-练习代码导读">6. 练习代码导读</h2>
+<p><code>projects/32-graphrag/</code>：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>corpus.go</code></td>
+<td>26 篇文档、实体表、7 道多跳问题、全局问题的标准答案</td>
+</tr>
+<tr>
+<td><code>text.go</code>、<code>bm25.go</code></td>
+<td>从 5.2 课复制的分词和 BM25</td>
+</tr>
+<tr>
+<td><code>graph.go</code></td>
+<td>实体抽取、共现建图、边的出处</td>
+</tr>
+<tr>
+<td><code>community.go</code></td>
+<td>Louvain 层次社区发现、模块度</td>
+</tr>
+<tr>
+<td><code>search.go</code></td>
+<td>社区报告、Global search（map-reduce）、Local search、评测指标</td>
+</tr>
+<tr>
+<td><code>agent.go</code></td>
+<td>多轮检索 Agent、两种判断器、两种查询改写</td>
+</tr>
+<tr>
+<td><code>core_test.go</code></td>
+<td>11 个测试</td>
+</tr>
+</tbody>
+</table></div>
+<div class="hl"><pre><span></span><code>cd projects/32-graphrag
+make test
+</code></pre></div>
+
+<h2 id="7-常见的坑">7. 常见的坑</h2>
+<ul>
+<li><strong>用单次检索回答多跳问题。</strong> 字面相近的文档会把缺的那一环挤出去。</li>
+<li><strong>以为“答案在上下文里”就够了。</strong> 链条不完整时，上下文里常常同时有好几个候选答案。</li>
+<li><strong>把 GraphRAG 当万能升级。</strong> 它针对的是全局问题和大语料；建索引很贵，微软的包也已进入维护模式。</li>
+<li><strong>不检查图的质量。</strong> 实体抽取和社区发现都会出错。</li>
+<li><strong>Agent 的判断器太宽松。</strong> 看到像答案的东西就停。</li>
+<li><strong>改写查询时一路带着原问题。</strong> 会被同一批字面相近的文档带偏。</li>
+<li><strong>多轮检索不设上限、不去重。</strong> 延迟和费用失控，还可能在几个查询之间打转。</li>
+</ul>
+<h2 id="8-练习">8. 练习</h2>
+<h3 id="练习-1读懂并跑通必做">练习 1：读懂并跑通（必做）</h3>
+<ul>
+<li><code>make test</code>，11 个测试通过。</li>
+<li>读 <code>TestLouvainFindsTeams</code> 的输出，解释发布系统为什么被分到平台组。改一篇文档（或加一篇），让它回到运维组。</li>
+<li>把 <code>TestGlobalSearchCoversAllThemes</code> 的预算从 4 改成 6，第 0 层的覆盖率变成多少？为什么？</li>
+<li>把 Agent 的 K 改成 2，必需文档召回变成多少？哪道题失败了，失败在哪一步？</li>
+</ul>
+<h3 id="练习-2并行追查多条链必做">练习 2：并行追查多条链（必做）</h3>
+<p>问题“E5041 和 E7310 都报错了，负责人分别是谁？”有两条独立的链。</p>
+<ul>
+<li>实现 <code>Agent.RunParallel</code>：问题里的每个种子实体拆成一条子问题，各用一个 goroutine 跑 <code>Run</code>，最后按种子顺序合并上下文（去重）。</li>
+<li>子问题只带一个种子实体，别让另一条链的实体干扰判断。</li>
+<li>写测试：合并后的上下文要包含两条链的全部 6 篇必需文档；用 <code>-race</code> 跑。</li>
+</ul>
+<h3 id="练习-3问题路由选做">练习 3：问题路由（选做）</h3>
+<ul>
+<li>实现 <code>Route(question) string</code>：问题里有实体 → <code>local</code>；没有实体、但在问整体（哪些、总结、主要、整体、概览）→ <code>global</code>；其它 → <code>basic</code>。</li>
+<li>写测试覆盖三种情况。</li>
+<li>想一想：规则路由会在哪些问题上出错？换成 LLM 分类要注意什么？</li>
+</ul>
+<h2 id="9-自测题">9. 自测题</h2>
+<ol>
+<li>普通 RAG 在哪两类问题上表现差？为什么？</li>
+<li>为什么说全局问题本质上是“面向查询的摘要”而不是检索？</li>
+<li>GraphRAG 的索引分哪几步？成本主要在哪里？</li>
+<li>模块度衡量什么？全部放进一个社区时模块度是多少？</li>
+<li>Louvain 的两个阶段分别做什么？Leiden 改进了什么？</li>
+<li>Global search 的 map 和 reduce 各做什么？选更低的层有什么得失？</li>
+<li>Local search 从哪里开始、收集哪些内容？预算小时会出什么问题？</li>
+<li>Agentic RAG 和普通 RAG 的根本区别是什么？</li>
+<li>多轮检索 Agent 的判断器太宽松会怎样？怎么改？</li>
+<li>为什么查询改写时不应该一直带着原问题？</li>
+<li>多轮检索 Agent 需要哪些防失控机制？</li>
+<li>什么情况下不需要 RAG，也不需要 GraphRAG？</li>
+</ol>
+<h2 id="10-自测题答案">10. 自测题答案</h2>
+<ol>
+<li>一是需要把分散的信息串起来的问题（多跳）：缺的那一环和问题字面不像，检索不到。二是需要对整个语料做整体理解的问题（全局）：没有哪几块和问题特别相似，拿前 k 块只能看到局部。</li>
+<li>全局问题的答案要综合整个语料，不存在“相关的那几块”；论文把它归为 query-focused summarization（面向查询的摘要），需要的是对全部内容做概括，而不是挑出几块。</li>
+<li>切文本单元 → 抽取实体、关系、断言 → Leiden 层次聚类 → 自底向上生成社区报告。成本主要在用 LLM 抽取（每个文本单元一次）和写社区报告（每个社区、每一层）。</li>
+<li>社区内部连接比随机情况紧密多少：社区内部的边越多、社区之间的边越少，模块度越高。全部放进一个社区时模块度是 0。</li>
+<li>第一阶段局部移动：把节点移到能让模块度增加最多的邻居社区，直到没有节点移动；第二阶段聚合：把社区缩成超级节点，在新图上重复。每聚合一次得到更粗的一层。Leiden 保证社区内部连通，避免 Louvain 可能产生的内部断开的社区。</li>
+<li>map：每块社区报告各自生成带重要性评分的要点；reduce：把最重要的要点汇总成上下文，生成最终回答。层越低，报告越细，回答越全面，但报告越多，耗时和调用越多。</li>
+<li>从和问题相关的实体出发，收集相连的实体、关系、断言、社区报告和关联的原始文本块，排序过滤后放进上下文窗口。预算小时，离种子近但无关的邻居会挤掉链条末端真正需要的内容。</li>
+<li>普通 RAG 在生成前固定检索一次；Agentic RAG 把检索做成工具，由 Agent 决定查不查、查什么、查几次、何时停止。</li>
+<li>会被字面相近的证据骗，过早停下，给出错误答案。要求证据连成链：答案所在的文档要和已经确认的中间实体相连；真实系统里由 LLM 判断证据和问题是否真的相关。</li>
+<li>原问题里的词（比如“负责人是谁”）会持续把同一批字面相近但无关的文档顶上来，让后续检索偏离链条。每一轮的查询应该针对这一跳要找的东西。</li>
+<li>最大轮数、不发重复查询、没有新信息就停、记录每一轮的查询和结果以便回放。</li>
+<li>知识库很小，能直接放进 prompt（Anthropic 给的参考是 20 万 token 以内），配合 prompt caching。</li>
+</ol>
+<h2 id="11-参考答案">11. 参考答案</h2>
+<h3 id="练习-1">练习 1</h3>
+<ul>
+<li>发布系统只在 o3（“发布系统由运维组维护”）和运维组共现一次，却在 x3（“发布系统负责网关和推理服务的上线”）里和网关、推理服务各共现一次，而网关所在的平台组内部连得很紧。Louvain 只看边，把它归到连接更多的一边。让它回到运维组的办法，例如加一篇“发布系统的值班由运维组的白露负责”，增加它和运维组成员的边。改完重跑测试，<code>TestLouvainFindsTeams</code> 里那条断言会失败，这正是你要的。</li>
+<li>写课时实测：预算 6 篇时，第 0 层的覆盖率从 0.75 升到 1.00（选出 p2 d1 d4 m1 m2 o1）。第 0 层有 10 个社区，预算 4 篇时运维组那边的要点排不进前 4；预算放宽到 6 后就进来了。</li>
+<li>写课时实测：K=2 时必需文档召回降到 0.881，含答案 5/7。失败的是 E5070 和“计费服务的负责人是谁”两题，都卡在“数据组”这一跳：只查“数据组”时，前 2 条是讲向量库、计费服务的文档，拿不到“数据组负责人是陈默”，Agent 只好继续追查别的实体，直到预算用完或没有新实体。看 <code>Trace</code> 就能定位到这一步。这也说明每一跳的查询不只要有实体，还要带上这一跳想找的东西（“数据组 负责人”），真实系统里这正是 LLM 改写查询要做的。</li>
+</ul>
+<h3 id="练习-2">练习 2</h3>
+<p><code>parallel.go</code>：</p>
+<div class="hl"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">graphrag</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s">"strings"</span>
+<span class="w">    </span><span class="s">"sync"</span>
+<span class="p">)</span>
+
+<span class="c1">// RunParallel 把问题里的每个种子实体拆成一条子问题，各自用一个 goroutine 跑 Agent，最后合并上下文。</span>
+<span class="c1">// 问题里只有一个实体时，退化成普通的 Run。每条子链的结果按种子顺序合并，保证结果确定。</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">a</span><span class="w"> </span><span class="nx">Agent</span><span class="p">)</span><span class="w"> </span><span class="nx">RunParallel</span><span class="p">(</span><span class="nx">question</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="nx">Trace</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">seeds</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ExtractEntities</span><span class="p">(</span><span class="nx">question</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">traces</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="nx">Trace</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">seeds</span><span class="p">))</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">wg</span><span class="w"> </span><span class="nx">sync</span><span class="p">.</span><span class="nx">WaitGroup</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">s</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">seeds</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">wg</span><span class="p">.</span><span class="nx">Add</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">        </span><span class="k">go</span><span class="w"> </span><span class="kd">func</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">defer</span><span class="w"> </span><span class="nx">wg</span><span class="p">.</span><span class="nx">Done</span><span class="p">()</span>
+<span class="w">            </span><span class="nx">sub</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">a</span>
+<span class="w">            </span><span class="nx">sub</span><span class="p">.</span><span class="nx">Decompose</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">            </span><span class="c1">// 子问题只带一个种子实体，避免另一条链的实体把判断搅乱</span>
+<span class="w">            </span><span class="nx">traces</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">sub</span><span class="p">.</span><span class="nx">Run</span><span class="p">(</span><span class="nx">s</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">stripEntities</span><span class="p">(</span><span class="nx">question</span><span class="p">))</span>
+<span class="w">        </span><span class="p">}()</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">wg</span><span class="p">.</span><span class="nx">Wait</span><span class="p">()</span>
+<span class="w">    </span><span class="nx">out</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="nx">Trace</span><span class="p">{}</span>
+<span class="w">    </span><span class="nx">seen</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">{}</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">merged</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">s</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">seeds</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">out</span><span class="p">[</span><span class="nx">s</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">traces</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">traces</span><span class="p">[</span><span class="nx">i</span><span class="p">].</span><span class="nx">Context</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">seen</span><span class="p">[</span><span class="nx">d</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="nx">seen</span><span class="p">[</span><span class="nx">d</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">                </span><span class="nx">merged</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">merged</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="p">)</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">out</span><span class="p">,</span><span class="w"> </span><span class="nx">merged</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">stripEntities</span><span class="p">(</span><span class="nx">q</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">e</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">ExtractEntities</span><span class="p">(</span><span class="nx">q</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">ReplaceAll</span><span class="p">(</span><span class="nx">q</span><span class="p">,</span><span class="w"> </span><span class="nx">e</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">q</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>测试：</p>
+<div class="hl"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">graphrag</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s">"slices"</span>
+<span class="w">    </span><span class="s">"testing"</span>
+<span class="p">)</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestRunParallel</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">ix</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">Build</span><span class="p">(</span><span class="nx">Corpus</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">ag</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">Agent</span><span class="p">{</span><span class="nx">Search</span><span class="p">:</span><span class="w"> </span><span class="nx">bm25Tool</span><span class="p">(</span><span class="nx">ix</span><span class="p">),</span><span class="w"> </span><span class="nx">Judge</span><span class="p">:</span><span class="w"> </span><span class="nx">ChainJudge</span><span class="p">,</span><span class="w"> </span><span class="nx">Docs</span><span class="p">:</span><span class="w"> </span><span class="nx">ix</span><span class="p">.</span><span class="nx">Docs</span><span class="p">,</span><span class="w"> </span><span class="nx">K</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nx">MaxCalls</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">}</span>
+<span class="w">    </span><span class="nx">traces</span><span class="p">,</span><span class="w"> </span><span class="nx">merged</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ag</span><span class="p">.</span><span class="nx">RunParallel</span><span class="p">(</span><span class="s">"E5041 和 E7310 都报错了，负责人分别是谁？"</span><span class="p">)</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="nx">tr</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">traces</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="nx">qs</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">st</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">tr</span><span class="p">.</span><span class="nx">Steps</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">qs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">qs</span><span class="p">,</span><span class="w"> </span><span class="nx">st</span><span class="p">.</span><span class="nx">Query</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Logf</span><span class="p">(</span><span class="s">"%s：查询 %q → %v（%s）"</span><span class="p">,</span><span class="w"> </span><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="nx">qs</span><span class="p">,</span><span class="w"> </span><span class="nx">tr</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">tr</span><span class="p">.</span><span class="nx">Stopped</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">ix</span><span class="p">.</span><span class="nx">ContainsAnswer</span><span class="p">(</span><span class="nx">merged</span><span class="p">,</span><span class="w"> </span><span class="s">"林岚"</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="nx">ix</span><span class="p">.</span><span class="nx">ContainsAnswer</span><span class="p">(</span><span class="nx">merged</span><span class="p">,</span><span class="w"> </span><span class="s">"许诺"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">"merged %v"</span><span class="p">,</span><span class="w"> </span><span class="nx">merged</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">"p3"</span><span class="p">,</span><span class="w"> </span><span class="s">"p1"</span><span class="p">,</span><span class="w"> </span><span class="s">"p2"</span><span class="p">,</span><span class="w"> </span><span class="s">"m3"</span><span class="p">,</span><span class="w"> </span><span class="s">"m2"</span><span class="p">,</span><span class="w"> </span><span class="s">"m1"</span><span class="p">}</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">slices</span><span class="p">.</span><span class="nx">Contains</span><span class="p">(</span><span class="nx">merged</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">"missing %s in %v"</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="p">,</span><span class="w"> </span><span class="nx">merged</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>写课时的结果：两条链各走 3 轮，E5041 依次查 <code>E5041</code> → <code>网关</code> → <code>平台组</code>，E7310 依次查 <code>E7310</code> → <code>推理服务</code> → <code>模型组</code>，合并后两个负责人都在。每个 goroutine 只写自己下标的 <code>traces[i]</code>，合并在 <code>wg.Wait()</code> 之后按种子顺序进行，所以 <code>-race</code> 下没有数据竞争，结果也是确定的。</p>
+<h3 id="练习-3">练习 3</h3>
+<p><code>router.go</code>：</p>
+<div class="hl"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">graphrag</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s">"strings"</span>
+<span class="p">)</span>
+
+<span class="c1">// Route 决定一个问题走哪条路：</span>
+<span class="c1">//   - 问题里有实体 → "local"（多跳追查，交给 Agent 或 LocalSearch）；</span>
+<span class="c1">//   - 没有实体、但在问整体（哪些、总结、主要、整体、概览）→ "global"（社区报告 map-reduce）；</span>
+<span class="c1">//   - 其它 → "basic"（普通检索）。</span>
+<span class="c1">//</span>
+<span class="c1">// GraphRAG 自己不替你选查询模式，要由调用方决定；真实系统里这一步常交给 LLM 分类。</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Route</span><span class="p">(</span><span class="nx">question</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">ExtractEntities</span><span class="p">(</span><span class="nx">question</span><span class="p">))</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">"local"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">w</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">"哪些"</span><span class="p">,</span><span class="w"> </span><span class="s">"总结"</span><span class="p">,</span><span class="w"> </span><span class="s">"主要"</span><span class="p">,</span><span class="w"> </span><span class="s">"整体"</span><span class="p">,</span><span class="w"> </span><span class="s">"概览"</span><span class="p">}</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">Contains</span><span class="p">(</span><span class="nx">question</span><span class="p">,</span><span class="w"> </span><span class="nx">w</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="s">"global"</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"basic"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>测试：</p>
+<div class="hl"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">TestRoute</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">cases</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">string</span><span class="p">{</span>
+<span class="w">        </span><span class="s">"E5041 报错了，负责人是谁？"</span><span class="p">:</span><span class="w">  </span><span class="s">"local"</span><span class="p">,</span>
+<span class="w">        </span><span class="s">"这个平台有哪些团队，各自负责什么？"</span><span class="p">:</span><span class="w"> </span><span class="s">"global"</span><span class="p">,</span>
+<span class="w">        </span><span class="s">"总结一下知识库的主要内容"</span><span class="p">:</span><span class="w">      </span><span class="s">"global"</span><span class="p">,</span>
+<span class="w">        </span><span class="s">"值班交接会多久开一次？"</span><span class="p">:</span><span class="w">       </span><span class="s">"basic"</span><span class="p">,</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">q</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">cases</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">Route</span><span class="p">(</span><span class="nx">q</span><span class="p">);</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">want</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">"%s: got %s want %s"</span><span class="p">,</span><span class="w"> </span><span class="nx">q</span><span class="p">,</span><span class="w"> </span><span class="nx">got</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>规则路由的问题：实体表之外的名字认不出（新服务、拼写不同）；“哪些”可能出现在单点问题里（“E5041 影响哪些用户”会因为有实体走 local，这是对的，但“哪些配置要改”会被误判成 global）。换成 LLM 分类时，要把每种查询方式适合什么问题写清楚，给几个例子，并把路由结果记进轨迹，评测时按路由结果分组看。</p>
+<p>练习 2 和练习 3 的代码在写课时的沙箱里跑通了（连同原有测试共 13 个，<code>-race</code> 通过）。</p>
+<h2 id="完成标准">完成标准</h2>
+<ul>
+<li><code>make test</code> 通过，11 个测试全部通过。</li>
+<li>能说出普通 RAG 在多跳问题和全局问题上为什么失败，并用测试里的数字举例。</li>
+<li>能解释 GraphRAG 的索引步骤和四种查询方式，知道它的成本和现状。</li>
+<li>能手写模块度和 Louvain，解释层次社区的含义。</li>
+<li>能实现 map-reduce 式的全局检索和沿图扩展的局部检索。</li>
+<li>能实现一个把检索当工具的多轮 Agent，说清问题分解、查询改写、判断何时停止、预算和去重各自解决什么问题。</li>
+<li>能根据问题类型在混合检索、Agentic RAG、图索引、整体放进 prompt 之间做选择。</li>
+</ul>
+    <nav class="pager"><a class="prev" href="05-02-chunking-hybrid-rerank.html"><span>← 上一课 5.2</span>分块、混合检索（BM25 + 向量）与 Rerank</a></nav>
+    <p class="foot">© 2026 duang777 · 课件源文件：<a href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/notes/05-memory/03-graphrag-agentic-rag.md">notes/05-memory/03-graphrag-agentic-rag.md</a></p>
+  </article>
+</div>
+<script>
+document.getElementById("theme-toggle").addEventListener("click",function(){var r=document.documentElement,n=r.getAttribute("data-theme")==="light"?"dark":"light";r.setAttribute("data-theme",n);try{localStorage.setItem("x-theme",n)}catch(e){}});
+document.querySelectorAll('article pre').forEach(function(pre){
+  var b=document.createElement('button');b.className='code__copy';b.textContent='复制';
+  b.onclick=function(){navigator.clipboard.writeText(pre.innerText).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制'},1200)})};
+  pre.parentNode.insertBefore(b,pre);
+});
+var links=[].slice.call(document.querySelectorAll('.toc a')),map={};
+links.forEach(function(a){map[decodeURIComponent(a.getAttribute('href').slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&map[e.target.id]){links.forEach(function(l){l.classList.remove('on')});map[e.target.id].classList.add('on')}})},{rootMargin:'-80px 0px -70% 0px'});
+document.querySelectorAll('article h1[id],article h2[id]').forEach(function(h){io.observe(h)});
+</script>
+</body>
+</html>
