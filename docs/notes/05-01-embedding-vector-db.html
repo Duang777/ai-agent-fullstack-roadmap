@@ -348,6 +348,9 @@ article summary{cursor:pointer;font-weight:500}
 <p>pgvector README 原文：用近似索引时，过滤是在<strong>扫描索引之后</strong>才做的。条件命中 10% 的行、<code>hnsw.ef_search</code> 是默认的 40 时，平均只有 4 行能通过。</p>
 <p>实测（<code>TestPGFilteredSearchAndIterativeScan</code>，<code>category = 3</code> 正好是 10% 的行）：100 个查询<strong>全部</strong>不足 10 条，平均 4.26 条。查询计划是 <code>Index Scan using items_hnsw</code> 加 <code>Filter: (category = 3)</code>，看上去完全正常。练习的 Go 版 <code>SearchPostFilter</code> 得到 4.33 条，是同一个现象。</p>
 <p>这比召回率低更危险：调用方拿到 4 条结果，不会知道本来该有 10 条。</p>
+<blockquote>
+<p><strong>2026-12-09 更新</strong>：pgvector 1.0（2026-12-08 发布）起，HNSW 默认开启 iterative scan，上面这个“默认只返回 4 条”的现象在 1.0 上不会再出现。上面的数字来自 0.8.0 的默认设置（<code>hnsw.iterative_scan = off</code>）；练习测试现在显式设置 <code>off</code> 来复现它，两个版本上结果一致。升级到 1.0 要注意 README 的升级说明：带距离过滤条件的查询（如 <code>WHERE embedding &lt;-&gt; q &lt; 5 ORDER BY ... LIMIT 5</code>）在默认开启 iterative scan 后可能变慢，建议改写成 <code>MATERIALIZED</code> CTE、把距离过滤放到外面，或者 <code>ALTER DATABASE ... SET hnsw.iterative_scan = off</code> 恢复旧行为。</p>
+</blockquote>
 <p>解决办法（都来自 pgvector README）：</p>
 <div class="tbl"><table>
 <thead>

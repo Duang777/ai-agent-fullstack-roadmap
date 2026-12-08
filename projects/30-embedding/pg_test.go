@@ -137,8 +137,10 @@ func TestPGFilteredSearchAndIterativeScan(t *testing.T) {
 	q := "SELECT id FROM {t} WHERE category = 3 ORDER BY embedding <=> $1::vector LIMIT 10"
 	short := 0
 	total := 0
+	// pgvector 0.8.x 默认 hnsw.iterative_scan = off；1.0（2026-12-08）起默认开启。
+	// 这里显式关掉，复现 0.8.x 的默认行为，两个版本上结果一致。
 	for _, v := range qs {
-		ids, err := s.Query(ctx, nil, q, Literal(v))
+		ids, err := s.Query(ctx, Settings{"hnsw.iterative_scan": "off"}, q, Literal(v))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -147,7 +149,7 @@ func TestPGFilteredSearchAndIterativeScan(t *testing.T) {
 			short++
 		}
 	}
-	t.Logf("默认：%d/%d 个查询不足 10 条，平均 %.2f 条", short, len(qs), float64(total)/float64(len(qs)))
+	t.Logf("iterative_scan=off：%d/%d 个查询不足 10 条，平均 %.2f 条", short, len(qs), float64(total)/float64(len(qs)))
 	if short < len(qs)/2 {
 		t.Fatalf("expected most filtered queries to come back short, got %d", short)
 	}

@@ -141,6 +141,8 @@ pgvector README 原文：用近似索引时，过滤是在**扫描索引之后**
 
 这比召回率低更危险：调用方拿到 4 条结果，不会知道本来该有 10 条。
 
+> **2026-12-09 更新**：pgvector 1.0（2026-12-08 发布）起，HNSW 默认开启 iterative scan，上面这个“默认只返回 4 条”的现象在 1.0 上不会再出现。上面的数字来自 0.8.0 的默认设置（`hnsw.iterative_scan = off`）；练习测试现在显式设置 `off` 来复现它，两个版本上结果一致。升级到 1.0 要注意 README 的升级说明：带距离过滤条件的查询（如 `WHERE embedding <-> q < 5 ORDER BY ... LIMIT 5`）在默认开启 iterative scan 后可能变慢，建议改写成 `MATERIALIZED` CTE、把距离过滤放到外面，或者 `ALTER DATABASE ... SET hnsw.iterative_scan = off` 恢复旧行为。
+
 解决办法（都来自 pgvector README）：
 
 | 办法 | 适用 |
