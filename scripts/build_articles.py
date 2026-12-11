@@ -55,6 +55,7 @@ LESSONS = [
     ("notes/05-memory/01-embedding-vector-db.md", "05-01-embedding-vector-db", "5.1", "Embedding 与向量库：pgvector、Qdrant、Milvus", "4–5 小时"),
     ("notes/05-memory/02-chunking-hybrid-rerank.md", "05-02-chunking-hybrid-rerank", "5.2", "分块、混合检索（BM25 + 向量）与 Rerank", "4–5 小时"),
     ("notes/05-memory/03-graphrag-agentic-rag.md", "05-03-graphrag-agentic-rag", "5.3", "GraphRAG 与 Agentic RAG", "4–5 小时"),
+    ("notes/05-memory/04-agent-memory.md", "05-04-agent-memory", "5.4", "Agent 记忆：短期、长期、情景记忆与上下文压缩", "4–5 小时"),
 ]
 
 CSS = r"""

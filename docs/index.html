@@ -263,14 +263,14 @@
         <section class="stats" data-reveal>
           <div class="stat"><span class="stat__fig x-mono">14</span><span class="stat__label">模块</span></div>
           <div class="stat"><span class="stat__fig x-mono">84</span><span class="stat__label">知识点</span></div>
-          <div class="stat"><span class="stat__fig x-mono">Day 27</span><span class="stat__label">今天</span></div>
+          <div class="stat"><span class="stat__fig x-mono">Day 28</span><span class="stat__label">今天</span></div>
           <div class="stat"><span class="stat__fig x-mono">20/84</span><span class="stat__label">已完成</span></div>
         </section>
 
         <section class="section" id="progress" data-nav="进度">
           <div class="head" data-reveal>
             <p class="head__eyebrow x-kicker">当前进度</p>
-            <h2 class="x-h2">00 基础功底、01 LLM 原理与使用、02 工具调用与协议全部完成；03 Agent 架构已完成 3.1–3.3，3.4–3.7 练习进行中，模块 03 课件全部完成；04 框架与 SDK 进行中，4.1 LangGraph、4.2 OpenAI Agents SDK、4.3 Claude Agent SDK、4.4 Go 生态、4.5 TS 生态、4.6 框架取舍已发布，模块 04 课件全部完成；05 记忆与检索进行中，5.1 Embedding 与向量库、5.2 分块与混合检索、5.3 GraphRAG 与 Agentic RAG 已发布。</h2>
+            <h2 class="x-h2">00 基础功底、01 LLM 原理与使用、02 工具调用与协议全部完成；03 Agent 架构已完成 3.1–3.3，3.4–3.7 练习进行中，模块 03 课件全部完成；04 框架与 SDK 进行中，4.1 LangGraph、4.2 OpenAI Agents SDK、4.3 Claude Agent SDK、4.4 Go 生态、4.5 TS 生态、4.6 框架取舍已发布，模块 04 课件全部完成；05 记忆与检索进行中，5.1 Embedding 与向量库、5.2 分块与混合检索、5.3 GraphRAG 与 Agentic RAG、5.4 Agent 记忆已发布。</h2>
             <p class="head__sub">学完且有笔记或代码产出，才在 ROADMAP 里打勾。</p>
           </div>
           <div class="x-progress" data-reveal>
@@ -905,6 +905,25 @@
                 <dd><span class="chip x-chip x-chip--live">进行中</span></dd>
               </dl>
             </article>
+            <article class="step">
+              <div class="step__intro">
+                <p class="step__num x-step-num">5.4</p>
+                <p class="step__eyebrow">进行中 · 05 记忆与检索</p>
+              </div>
+              <div>
+                <h3>Agent 记忆：短期、长期、情景记忆与上下文压缩</h3>
+                <p class="sub">用户搬了家，记忆还在说北京；上下文快满时做了摘要，反而记住得更少。实现 memory 工具处理器、按键更新的事实表、三项打分的情景检索和 MemGPT 式上下文队列。</p>
+                <div class="links" style="margin-top: 16px">
+                  <a class="x-btn x-btn--primary" href="notes/05-04-agent-memory.html">在线阅读</a>
+                </div>
+              </div>
+              <dl class="step__panel">
+                <dt>课件</dt>
+                <dd><span class="chip x-chip x-chip--done">已完成</span></dd>
+                <dt>练习</dt>
+                <dd><span class="chip x-chip x-chip--live">进行中</span></dd>
+              </dl>
+            </article>
           </div>
         </section>
 
@@ -915,6 +934,20 @@
           </div>
           <ol class="timeline" data-reveal>
             <li class="is-current">
+              <p class="timeline__when"><span class="x-mono">Day 28 · 2026-12-11</span></p>
+              <div class="timeline__what">
+                <p><strong>记忆：写对、取对、忘对</strong></p>
+                <ul>
+                  <li>只追加的记忆 4 道事实题答错 2 道，答的都是旧值；按键更新、保留历史后全对</li>
+                  <li>情景检索只看相关性 2/3、只看新近度 0/3，三项一起调权重后 3/3</li>
+                  <li>窗口 300 字时，60 字摘要反而只答对 1/4；内存压力提醒时先写记忆，4/4</li>
+                  <li>memory 工具处理器拦下 7 种穿越路径，包括 /memoriesX 这种前缀陷阱</li>
+                </ul>
+                <p class="x-think">思考：你的 Agent 记住的东西，用户能看到、改正和删除吗？</p>
+              </div>
+              <p><a class="x-btn x-btn--ghost" href="https://github.com/Duang777/ai-agent-fullstack-roadmap/blob/main/logs/2026-12-11.md" target="_blank" rel="noopener">日志</a></p>
+            </li>
+            <li>
               <p class="timeline__when"><span class="x-mono">Day 27 · 2026-12-09</span></p>
               <div class="timeline__what">
                 <p><strong>多跳和全局：一次检索的两个盲区</strong></p>
